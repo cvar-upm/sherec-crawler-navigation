@@ -209,21 +209,46 @@ def pages():
     official, development = root / 'releases', root / 'latest'
     candidates = []
     marked = latest_release()['tag_name']
+
+    print(f'Latest release: {marked}', flush=True)
+
     for r in releases():
         tag = r['tag_name']
+
+        print(f'Release found: {tag}', flush=True)
+
         for asset in r['assets']:
             name = asset['name']
+
+            print(f'  Asset found: {name!r}', flush=True)
+
             if OFFICIAL.fullmatch(tag) and name == official_name(tag):
                 restore(tag, name, official)
-            match = LATEST.fullmatch(name)
-            if match:
-                candidates.append((tag == marked, int(match[1]), int(match[2]), tag, name))
-    if candidates:
-        _, _, _, tag, name = max(candidates)
-        restore(tag, name, development)
-    for channel in (official, development):
-        index(channel)
 
+            match = LATEST.fullmatch(name)
+
+            if match:
+                print('  Latest bundle matched', flush=True)
+                candidates.append(
+                    (tag == marked, int(match[1]), int(match[2]), tag, name)
+                )
+
+    if not candidates:
+        raise RuntimeError('No latest Conda bundle found in releases')
+
+    _, _, _, tag, name = max(candidates)
+
+    print(f'Restoring {name} from {tag}', flush=True)
+
+    restore(tag, name, development)
+
+    for channel in (official, development):
+        print(f'Indexing channel: {channel}', flush=True)
+
+        for package in sorted(channel.rglob('*.conda')):
+            print(f'  {package}', flush=True)
+
+        index(channel)
 
 if __name__ == '__main__':
     commands = {'prepare': prepare, 'assemble': assemble, 'store': store, 'pages': pages, 'consumer': consumer}
