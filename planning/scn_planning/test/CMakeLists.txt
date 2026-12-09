@@ -1,0 +1,32 @@
+# SPDX-FileCopyrightText: 2026 Universidad Politécnica de Madrid (UPM) - CVAR-UPM
+# SPDX-License-Identifier: BSD-3-Clause
+
+add_library(scn_planning_test_support STATIC tools/test_support.cpp)
+target_link_libraries(scn_planning_test_support PUBLIC scn_coverage_geometry)
+target_include_directories(scn_planning_test_support PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+
+foreach(name IN ITEMS test_01_geometry test_02_coverage_lanes)
+  if(SCN_GEOMETRY_ONLY)
+    add_executable(${name} ${name}.cpp)
+    add_test(NAME ${name} COMMAND ${name})
+  else()
+    ament_add_gtest(${name} ${name}.cpp)
+    target_compile_definitions(${name} PRIVATE SCN_USE_GTEST)
+  endif()
+  target_link_libraries(${name} scn_planning_test_support)
+endforeach()
+
+if(NOT SCN_GEOMETRY_ONLY)
+  ament_add_gtest(test_03_coverage_lanes_block test_03_coverage_lanes_block.cpp)
+  target_compile_definitions(test_03_coverage_lanes_block PRIVATE SCN_USE_GTEST)
+  target_link_libraries(test_03_coverage_lanes_block scn_planning_test_support ${PROJECT_NAME}_plugins)
+  target_include_directories(test_03_coverage_lanes_block PRIVATE ${PROJECT_SOURCE_DIR}/src)
+  ament_target_dependencies(test_03_coverage_lanes_block block_plugin_engine geometry_msgs std_msgs scn_msgs)
+  foreach(name IN ITEMS test_04_cleaning_planner test_05_cleaning_planner_block)
+    ament_add_gtest(${name} ${name}.cpp)
+    target_compile_definitions(${name} PRIVATE SCN_USE_GTEST)
+    target_link_libraries(${name} scn_planning_test_support ${PROJECT_NAME}_plugins)
+    target_include_directories(${name} PRIVATE ${PROJECT_SOURCE_DIR}/src)
+    ament_target_dependencies(${name} block_plugin_engine geometry_msgs std_msgs scn_msgs)
+  endforeach()
+endif()
