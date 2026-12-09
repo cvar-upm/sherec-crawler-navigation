@@ -1,0 +1,45 @@
+# SPDX-FileCopyrightText: 2026 Universidad Politécnica de Madrid (UPM) - CVAR-UPM
+# SPDX-License-Identifier: BSD-3-Clause
+
+# Standalone planning pipeline; use a separate worker when combined with control.
+scheduler:
+  type: block_plugin_engine/HybridFairScheduler
+  realtime: {enabled: false}
+  pipelines:
+    - name: coverage
+      policy: event
+      signal: coverage_ready
+      period: 10ms
+      blocks: [coverage_lanes, coverage_output, coverage_diagnostic]
+blocks:
+  - name: coverage_input
+    type: bpe_ros_boundary_plugins/RosInputBlock
+    config:
+      topic: /coverage/request
+      ros_type: scn_msgs/msg/CoverageRequest
+      blackboard_output: coverage/request
+      signal: coverage_ready
+  - name: coverage_lanes
+    type: scn_planning/CoverageLanes
+    config:
+      blackboard_request_input: coverage/request
+      blackboard_lanes_output: coverage/lanes
+      blackboard_diagnostic_output: coverage/diagnostic
+      optimization: min_lanes
+      overlap: 0.0
+      fixed_heading: 0.0
+      geometry_tolerance: 1.0e-8
+      max_vertices: 1024
+      max_lanes: 10000
+  - name: coverage_output
+    type: bpe_ros_boundary_plugins/RosOutputBlock
+    config:
+      topic: /coverage/lanes
+      ros_type: scn_msgs/msg/CoverageLanesResult
+      blackboard_input: coverage/lanes
+  - name: coverage_diagnostic
+    type: bpe_ros_boundary_plugins/RosOutputBlock
+    config:
+      topic: /coverage/diagnostic
+      ros_type: std_msgs/msg/String
+      blackboard_input: coverage/diagnostic
