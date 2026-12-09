@@ -2,6 +2,7 @@
 name = "scn"
 preview = ["pixi-build"]
 channels = [
+    "https://cvar-upm.github.io/blockpluginengine/conda/jazzy/latest",
     "https://prefix.dev/robostack-jazzy",
     "https://prefix.dev/conda-forge"
 ]

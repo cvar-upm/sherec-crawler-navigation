@@ -1,0 +1,9 @@
+# SPDX-FileCopyrightText: 2026 Universidad Politécnica de Madrid (UPM) - CVAR-UPM
+# SPDX-License-Identifier: BSD-3-Clause
+FROM ros:jazzy-ros-base
+SHELL ["/bin/bash", "-o", "pipefail", "-c"]
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    curl ninja-build git build-essential cmake python3-rosdep \
+    python3-colcon-common-extensions
+COPY install-bpe.sh /tmp/install-bpe.sh
+RUN bash /tmp/install-bpe.sh && rm /tmp/install-bpe.sh

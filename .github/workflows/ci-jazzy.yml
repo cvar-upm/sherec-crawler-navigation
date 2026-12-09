@@ -37,10 +37,16 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
+      - name: Prepare ROS underlay with latest BPE binaries
+        run: docker build --pull --no-cache -f ci/Dockerfile.jazzy -t scn-jazzy-ci:local ci
       - uses: ros-industrial/industrial_ci@master
         env:
           ROS_DISTRO: jazzy
           ROS_REPO: main
+          DOCKER_IMAGE: scn-jazzy-ci:local
+          DOCKER_PULL: "false"
+          UNDERLAY: /opt/bpe
+          ROSDEP_SKIP_KEYS: bpe_blackboard block_plugin_engine bpe_ros_boundary_plugins
           ADDITIONAL_DEBS: ninja-build
           CMAKE_ARGS: -GNinja -DCMAKE_BUILD_TYPE=Release
 
