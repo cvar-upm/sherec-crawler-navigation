@@ -1,0 +1,73 @@
+# EXAMPLE FRAGMENT for V2. Merge these blocks into the main BPE configuration.
+# V1 and V2 can coexist, but must use different output labels and ROS topics.
+# Shared sensor inputs can be reused if a matching boundary is already present.
+blocks:
+  - name: inertial_motor1
+    type: bpe_ros_boundary_plugins/RosInputBlock
+    config:
+      topic: /crawler/motor1/raw
+      ros_type: scn_msgs/msg/CrawlerMotor
+      blackboard_output: inertial_motor1
+      qos_depth: 100
+
+  - name: inertial_motor2
+    type: bpe_ros_boundary_plugins/RosInputBlock
+    config:
+      topic: /crawler/motor2/raw
+      ros_type: scn_msgs/msg/CrawlerMotor
+      blackboard_output: inertial_motor2
+      qos_depth: 100
+
+  - name: inertial_inclinometer
+    type: bpe_ros_boundary_plugins/RosInputBlock
+    config:
+      topic: /crawler/inclinometer/angles_raw
+      ros_type: scn_msgs/msg/CrawlerInclination
+      blackboard_output: inertial_inclinometer
+      qos_depth: 50
+
+  - name: inertial_gyro
+    type: bpe_ros_boundary_plugins/RosInputBlock
+    config:
+      topic: /crawler/imu/gyro_raw
+      ros_type: scn_msgs/msg/CrawlerAngularVelocity
+      blackboard_output: inertial_gyro
+      qos_depth: 100
+
+  - name: inertial_odometry
+    type: crawler_odometry/InertialOdometryBlock
+    execution:
+      policy: timer
+      period: 10ms
+    config:
+      motor1_input: inertial_motor1
+      motor2_input: inertial_motor2
+      inclinometer_input: inertial_inclinometer
+      gyro_input: inertial_gyro
+      state_output: inertial_state
+      ticks_per_revolution: 16384
+      meters_per_encoder_revolution: 0.00625 # TODO: verify against simulator physics and real robot
+      motor1_sign: 1.0
+      motor2_sign: -1.0
+      inclinometer_rpy_deg: [180.0, 0.0, 90.0]
+      imu_rpy_deg: [0.0, 0.0, 180.0]
+      min_gravity_projection: 0.2
+      use_inclinometer: true   # false = gyro-only yaw; keep the sensor input wired
+      gravity_correction_gain: 0.08
+      max_gyro_dt: 0.25
+      encoder_stale_timeout_s: 0.25
+      gyro_stale_timeout_s: 0.25
+      initial_yaw_rad: 0.0
+      world_frame: world
+      base_frame: inertial_base_link
+
+  - name: inertial_odometry_output
+    type: bpe_ros_boundary_plugins/RosOutputBlock
+    execution:
+      policy: timer
+      period: 20ms
+    config:
+      topic: /inertial/odom
+      ros_type: nav_msgs/msg/Odometry
+      blackboard_input: inertial_state
+      qos_depth: 20

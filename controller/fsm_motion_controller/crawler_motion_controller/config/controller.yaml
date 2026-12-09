@@ -1,0 +1,50 @@
+# Example fragment; the input and output labels must match the other BPE blocks.
+scheduler:
+  realtime:
+    enabled: false
+  timing:
+    spin_before_deadline: 500us
+blocks:
+  - name: crawler_controller
+    type: crawler_motion_controller/MotionControllerBlock
+    execution:
+      policy: timer
+      period: 20ms
+    config:
+      blackboard_input: crawler_mission
+      blackboard_odometry_input: estimated_state
+      blackboard_output: crawler/cmd_vel
+      blackboard_tool_state_output: crawler/tool_state
+      tick_s: 0.02
+      # TUNING REQUIRED: illustrative numerical parameters, not robot-validated.
+      nominal_speed: 0.08
+      max_reverse_speed: 0.08
+      max_angular_speed: 0.18
+      rotation_accel: 0.25
+      angular_brake: 0.25
+      linear_brake: 0.07
+      response_delay: 0.04
+      rotate_threshold: 0.22
+      rotation_tolerance: 0.025
+      stopped_linear_tolerance: 0.012
+      stopped_angular_tolerance: 0.02
+      approach_entry_margin: 0.06
+      line_entry_distance: 0.25
+      line_entry_angle: 0.25
+      arrival_tolerance: 0.025
+      target_linear_kp: 0.9
+      target_angular_kp: 1.0
+      target_large_angle: 0.65
+      line_angular_kp: 1.1
+      line_heading_weight: 1.0
+      line_lateral_weight: 0.7
+      line_lateral_scale: 0.08
+      line_heading_deadzone: 0.02
+      line_max_heading_offset: 0.10
+      line_max_angular_speed: 0.075
+      line_large_error: 0.12
+      line_critical_error: 0.25
+      line_nonrecovering_s: 0.7
+      line_recovery_improvement: 0.005
+      max_odom_age_s: 0.25
+      emergency_hold_s: 3.0

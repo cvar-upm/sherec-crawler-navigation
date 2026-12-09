@@ -1,0 +1,7 @@
+<library path="crawler_motion_controller_plugins">
+  <class name="crawler_motion_controller/MotionControllerBlock"
+         type="crawler_motion_controller::MotionControllerBlock"
+         base_class_type="bpe::IBlockPlugin">
+    <description>BPE timer block for crawler mission-following and tool state.</description>
+  </class>
+</library>

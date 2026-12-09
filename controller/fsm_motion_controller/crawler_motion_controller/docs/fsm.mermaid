@@ -1,0 +1,36 @@
+stateDiagram-v2
+    [*] --> Initialized
+
+    Initialized --> Start: has_target && odom_available
+
+    Start --> Initialized: !has_target
+    Start --> Rotate: has_target && |heading-yaw| > rotate_threshold && |v_actual| < stopped_linear_tolerance
+    Start --> Target: has_target
+
+    Rotate --> Target: mode_complete
+
+    Target --> Terminal: !PASS && projected_distance <= stop_distance + approach_entry_margin
+    Target --> Line: PASS && along <= line_entry_distance && |heading-yaw| <= line_entry_angle
+
+    Line --> Pass: PASS && along <= 0
+    Line --> Terminal: !PASS && along <= stop_distance(|v|) + approach_entry_margin
+
+    Terminal --> Stop: mode_complete
+
+    Pass --> Line: has_target && |heading-yaw| <= line_entry_angle
+    Pass --> Start: has_target
+    Pass --> Initialized: !has_target
+
+    Stop --> Start: has_target
+    Stop --> Initialized: !has_target
+
+    Emergency --> Initialized: emergency_hold_s cumplido
+
+    Initialized --> Emergency: emergency_requested
+    Start --> Emergency: emergency_requested
+    Rotate --> Emergency: emergency_requested
+    Target --> Emergency: emergency_requested
+    Line --> Emergency: emergency_requested
+    Terminal --> Emergency: emergency_requested
+    Pass --> Emergency: emergency_requested
+    Stop --> Emergency: emergency_requested
