@@ -1,6 +1,6 @@
 <?xml version="1.0"?>
 <package format="3">
-  <name>crawler_msgs</name>
+  <name>scn_msgs</name>
   <version>0.1.0</version>
   <description>ROS 2 interfaces for raw crawler observations and communication status.</description>
   <maintainer email="santiago.tapia@upm.es">Santiago Tapia</maintainer>
