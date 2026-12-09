@@ -1,0 +1,12 @@
+<library path="scn_planning_plugins">
+  <class name="scn_planning/CoverageLanes"
+         type="scn_planning::CoverageLanesBlock"
+         base_class_type="bpe::IBlockPlugin">
+    <description>Generates parallel full-strip coverage lanes for a convex polygon.</description>
+  </class>
+  <class name="scn_planning/CleaningPlanner"
+         type="scn_planning::CleaningPlannerBlock"
+         base_class_type="bpe::IBlockPlugin">
+    <description>Generates forward cleaning and backward return missions.</description>
+  </class>
+</library>

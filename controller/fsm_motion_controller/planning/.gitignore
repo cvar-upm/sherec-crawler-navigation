@@ -1,0 +1,10 @@
+**/.pixi/
+**/build/
+**/build-geometry/
+**/install/
+**/log/
+**/__pycache__/
+**/compile_commands.json
+
+*.patch
+*.zip
