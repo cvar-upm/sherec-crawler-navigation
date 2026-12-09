@@ -1,4 +1,7 @@
-# crawler_msgs
+# SCN MSGs
+
+This is the package for holding the ROS2 messages for the interfaces of
+the SHEREC Crawler Navigation.
 
 ROS 2 message definitions for crawler observations and connection status.
 
@@ -18,4 +21,15 @@ been established. No unwrapping, overflow compensation, or odometry is implied.
 The state message is observational: it does not define commands for reconnecting,
 resubscribing, or logging in. Those operations may be introduced separately.
 
-Build in a ROS 2 workspace with `colcon build --packages-select crawler_msgs`.
+Build in a ROS 2 workspace with `colcon build --packages-select `.
+
+## SCN planning messages
+
+This message are the interface for the planification:
+
+```text
+  "msg/CoverageRequest.msg"
+  "msg/CoverageLane.msg"
+  "msg/CoverageLanesResult.msg"
+```
+

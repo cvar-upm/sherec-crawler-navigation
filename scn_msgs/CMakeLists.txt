@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.8)
-project(crawler_msgs)
+project(scn_msgs)
 
 find_package(ament_cmake REQUIRED)
 find_package(rosidl_default_generators REQUIRED)
@@ -15,6 +15,9 @@ rosidl_generate_interfaces(${PROJECT_NAME}
   "msg/CrawlerStatus.msg"
   "msg/CrawlerTarget.msg"
   "msg/CrawlerMission.msg"
+  "msg/CoverageRequest.msg"
+  "msg/CoverageLane.msg"
+  "msg/CoverageLanesResult.msg"
   DEPENDENCIES builtin_interfaces
   DEPENDENCIES std_msgs
   DEPENDENCIES geometry_msgs
