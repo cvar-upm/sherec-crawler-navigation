@@ -1,0 +1,59 @@
+# EXAMPLE FRAGMENT: append 'blocks' entries to an existing BPE configuration.
+# Do not load alongside the existing estimator under the same output label.
+# The reference wall scenario must have a nonzero gravity projection in the
+# crawler's body XY plane. In a horizontal floor, heading is unobservable.
+blocks:
+  - name: geometric_motor1
+    type: bpe_ros_boundary_plugins/RosInputBlock
+    config:
+      topic: /crawler/motor1/raw
+      ros_type: scn_msgs/msg/CrawlerMotor
+      blackboard_output: geometric_motor1
+      qos_depth: 100
+
+  - name: geometric_motor2
+    type: bpe_ros_boundary_plugins/RosInputBlock
+    config:
+      topic: /crawler/motor2/raw
+      ros_type: scn_msgs/msg/CrawlerMotor
+      blackboard_output: geometric_motor2
+      qos_depth: 100
+
+  - name: geometric_inclinometer
+    type: bpe_ros_boundary_plugins/RosInputBlock
+    config:
+      topic: /crawler/inclinometer/angles_raw
+      ros_type: scn_msgs/msg/CrawlerInclination
+      blackboard_output: geometric_inclinometer
+      qos_depth: 50
+
+  - name: geometric_odometry
+    type: crawler_odometry/GeometricOdometryBlock
+    execution:
+      policy: timer
+      period: 20ms
+    config:
+      motor1_input: geometric_motor1
+      motor2_input: geometric_motor2
+      inclinometer_input: geometric_inclinometer
+      state_output: geometric_state
+      ticks_per_revolution: 16384
+      meters_per_encoder_revolution: 0.00625  # TODO: validate against physical model
+      motor1_sign: 1.0    # motor1 right
+      motor2_sign: -1.0   # motor2 left; according to current estimator configuration
+      inclinometer_rpy_deg: [180.0, 0.0, 90.0]
+      min_gravity_projection: 0.2
+      initial_yaw_rad: 0.0
+      world_frame: world
+      base_frame: estimated_base_link
+
+  - name: geometric_odometry_output
+    type: bpe_ros_boundary_plugins/RosOutputBlock
+    execution:
+      policy: timer
+      period: 20ms
+    config:
+      topic: /geometric/odom
+      ros_type: nav_msgs/msg/Odometry
+      blackboard_input: geometric_state
+      qos_depth: 20
