@@ -1,0 +1,122 @@
+scheduler:
+  type: block_plugin_engine/FairScheduler
+  realtime:
+    enabled: false
+
+blocks:
+  # Simulator Truth odometry
+  - name: truth_odometry_input
+    type: bpe_ros_boundary_plugins/RosInputBlock
+
+    config:
+      topic: /truth/odom
+      ros_type: nav_msgs/msg/Odometry
+      blackboard_output: truth_odom
+      qos_depth: 20
+
+  # Mission input
+  - name: crawler_mission_input
+    type: bpe_ros_boundary_plugins/RosInputBlock
+
+    config:
+      topic: /crawler/mission
+      ros_type: crawler_msgs/msg/CrawlerMission
+      blackboard_output: crawler_mission
+      qos_depth: 10
+
+  # MPC controller
+  - name: crawler_mpc_controller
+    type: crawler_mpc_controller_plugins/MpcControllerBlock
+
+    execution:
+      policy: timer
+      period: 100ms
+
+    config:
+      blackboard_input: crawler_mission
+      blackboard_odometry_input: truth_odom
+      blackboard_output: crawler/cmd_vel
+      blackboard_cutting_output: crawler/cutting
+
+      max_odom_age_s: 0.25
+
+      control:
+        dt: 0.1
+        horizon_steps: 20
+
+      reference:
+        tracking:
+          forward_cruise_speed: 0.08
+          backward_cruise_speed: 0.08
+          maximum_deceleration: 0.07
+
+        rotation:
+          maximum_angular_velocity: 0.18
+          maximum_angular_deceleration: 0.25
+
+      execution:
+        supervisor:
+          rotate_threshold: 0.22
+          stopped_linear_velocity_tolerance: 0.012
+
+        rotation_completion_tolerance: 0.025
+        stopped_angular_velocity_tolerance: 0.02
+        arrival_tolerance: 0.025
+
+      weights:
+        tracking:
+          state_cost: [1.0, 200.0, 2.0]
+          input_cost: [0.1, 0.1]
+          terminal_cost: [1.0, 200.0, 2.0]
+
+        rotation:
+          state_cost: [1.0, 1.0, 20.0]
+          input_cost: [0.1, 0.1]
+          terminal_cost: [1.0, 1.0, 20.0]
+
+      limits:
+        tracking:
+          minimum_linear_velocity: -0.08
+          maximum_linear_velocity: 0.08
+          maximum_absolute_angular_velocity: 0.075
+
+        rotation:
+          minimum_linear_velocity: 0.0
+          maximum_linear_velocity: 0.0
+          maximum_absolute_angular_velocity: 0.18
+
+      acceleration_limits:
+        maximum_linear_acceleration: 0.1
+        maximum_angular_acceleration: 0.4
+
+      solver:
+        maximum_iterations: 1000
+        tolerance: 1.0e-8
+
+  # Ideal command output directly into simulator
+  - name: crawler_command_output
+    type: bpe_ros_boundary_plugins/RosOutputBlock
+
+    execution:
+      policy: timer
+      period: 100ms
+
+    config:
+      topic: /cmd_vel
+      ros_type: geometry_msgs/msg/Twist
+      blackboard_input: crawler/cmd_vel
+      qos_depth: 10
+
+  # Cutting output
+  - name: crawler_cutting_output
+    type: bpe_ros_boundary_plugins/RosOutputBlock
+
+    execution:
+      policy: timer
+      period: 100ms
+
+    config:
+      topic: /crawler/cutting
+      ros_type: std_msgs/msg/Bool
+      blackboard_input: crawler/cutting
+      qos_depth: 10
