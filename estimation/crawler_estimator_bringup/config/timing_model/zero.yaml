@@ -1,0 +1,11 @@
+# Hardware timing for the ideal timing: no transport delay; the ideal gateway stamps at the next 1 ms tick after the
+# sample, so the delay is uniform in [0, 1 ms) (not the flooring of stamp_resolution, which the real gateway does
+# after a transport delay). No lattice: the stamps are the sampling times up to that tick.
+stamp_resolution: 0
+channels:
+  gyro: {gateway: {uniform: [0.0, 0.001]}}
+  accel: {gateway: {uniform: [0.0, 0.001]}}
+  inclinometer: {gateway: {uniform: [0.0, 0.001]}}
+  inclinometer_accel: {gateway: {uniform: [0.0, 0.001]}}
+  motor_encoder_l: {gateway: {uniform: [0.0, 0.001]}}
+  motor_encoder_r: {gateway: {uniform: [0.0, 0.001]}}

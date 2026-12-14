@@ -1,0 +1,62 @@
+# Hardware timing per channel [s] (HardwareTimingModel): sampling -> read (periodic) -> gateway stamp.
+# Made by calibrate_timing_model.py from data/sim_stress_v2/truth_timing.csv
+stamp_resolution: 0.001
+channels:
+  gyro:
+    period: 0.020000
+    offset_std: 0.001909
+    offset_walk: 0.001975
+    sample_age: {uniform: [0.000105, 0.001095]}
+    device: {shift: 0.000896, idle: 0.3449, gamma: [0.002474, 0.001318]}
+    bus_wait: {idle: 0.0000, gamma: [0.012850, 0.005667]}
+    frame: {constant: 0.002000}
+    gateway: {constant: 0.0}
+  accel:
+    period: 0.020000
+    offset_std: 0.001362
+    offset_walk: 0.001677
+    sample_age: {uniform: [0.000064, 0.002539]}
+    device: {shift: 0.000946, idle: 0.4074, gamma: [0.002163, 0.001070]}
+    bus_wait: {idle: 0.0492, gamma: [0.003958, 0.003128]}
+    frame: {constant: 0.002001}
+    gateway: {constant: 0.0}
+  inclinometer:
+    period: 0.050042
+    offset_std: 0.000619
+    offset_walk: 0.000401
+    sample_age: {uniform: [0.010050, 0.017175]}
+    device: {shift: 0.000007, idle: 0.1079, gamma: [0.000549, 0.000259]}
+    bus_wait: {idle: 0.1445, gamma: [0.003011, 0.002695]}
+    frame: {constant: 0.001998}
+    gateway: {constant: 0.0}
+  inclinometer_accel:
+    period: 0.049981
+    offset_std: 0.004922
+    offset_walk: 0.002734
+    sample_age: {uniform: [0.012399, 0.020341]}
+    device: {shift: 0.000006, idle: 0.1084, gamma: [0.000538, 0.000257]}
+    bus_wait: {idle: 0.0709, gamma: [0.015213, 0.011507]}
+    frame: {constant: 0.002341}
+    gateway: {constant: 0.0}
+  motor_encoder_l:
+    period: 0.100002
+    offset_std: 0.018953
+    offset_walk: 0.008644
+    sample_age: {constant: 0.000002}
+    device: {shift: 0.020045, idle: 0.0238, gamma: [0.004926, 0.002821]}
+    bus_wait: {idle: 0.0000, gamma: [0.031603, 0.018986]}
+    frame: {constant: 0.002173}
+    gateway: {constant: 0.0}
+    counts_per_rev: 16384
+    velocity_window: 0.2
+  motor_encoder_r:
+    period: 0.099998
+    offset_std: 0.008402
+    offset_walk: 0.004041
+    sample_age: {constant: 0.000003}
+    device: {shift: 0.020127, idle: 0.0205, gamma: [0.004908, 0.002833]}
+    bus_wait: {idle: 0.0093, gamma: [0.020613, 0.011018]}
+    frame: {constant: 0.002168}
+    gateway: {constant: 0.0}
+    counts_per_rev: 16384
+    velocity_window: 0.2

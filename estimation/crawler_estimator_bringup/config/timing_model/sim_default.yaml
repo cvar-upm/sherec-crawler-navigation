@@ -1,0 +1,62 @@
+# Hardware timing per channel [s] (HardwareTimingModel): sampling -> read (periodic) -> gateway stamp.
+# Made by calibrate_timing_model.py from data/sim_default_v2/truth_timing.csv
+stamp_resolution: 0.001
+channels:
+  gyro:
+    period: 0.020000
+    offset_std: 0.000056
+    offset_walk: 0.000066
+    sample_age: {uniform: [0.000105, 0.001095]}
+    device: {shift: 0.000895, idle: 0.8230, gamma: [0.002338, 0.000599]}
+    bus_wait: {idle: 0.1453, gamma: [0.000887, 0.000221]}
+    frame: {constant: 0.000800}
+    gateway: {constant: 0.0}
+  accel:
+    period: 0.020000
+    offset_std: 0.000012
+    offset_walk: 0.000009
+    sample_age: {uniform: [0.000063, 0.002539]}
+    device: {shift: 0.000945, idle: 0.9687, gamma: [0.002354, 0.000476]}
+    bus_wait: {idle: 0.8161, gamma: [0.000370, 0.000190]}
+    frame: {constant: 0.000800}
+    gateway: {idle: 0.9990, gamma: [0.020008, 0.000002]}
+  inclinometer:
+    period: 0.051154
+    offset_std: 0.000074
+    offset_walk: 0.000067
+    sample_age: {uniform: [0.000212, 0.003594]}
+    device: {shift: 0.000009, idle: 0.0935, gamma: [0.000553, 0.000241]}
+    bus_wait: {idle: 0.8844, gamma: [0.000322, 0.000203]}
+    frame: {constant: 0.000800}
+    gateway: {constant: 0.0}
+  inclinometer_accel:
+    period: 0.050311
+    offset_std: 0.000082
+    offset_walk: 0.000057
+    sample_age: {uniform: [0.002377, 0.006978]}
+    device: {shift: 0.000006, idle: 0.1012, gamma: [0.000542, 0.000255]}
+    bus_wait: {idle: 0.7947, gamma: [0.001079, 0.000477]}
+    frame: {constant: 0.000936}
+    gateway: {constant: 0.0}
+  motor_encoder_l:
+    period: 0.100002
+    offset_std: 0.000105
+    offset_walk: 0.000010
+    sample_age: {constant: 0.000002}
+    device: {shift: 0.000502, idle: 0.2139, gamma: [0.000293, 0.000115]}
+    bus_wait: {idle: 0.3465, gamma: [0.000434, 0.000294]}
+    frame: {constant: 0.000870}
+    gateway: {idle: 0.9683, gamma: [0.038699, 0.010309]}
+    counts_per_rev: 16384
+    velocity_window: 0.2
+  motor_encoder_r:
+    period: 0.099998
+    offset_std: 0.000046
+    offset_walk: 0.000039
+    sample_age: {constant: 0.000003}
+    device: {shift: 0.000505, idle: 0.2346, gamma: [0.000296, 0.000114]}
+    bus_wait: {idle: 0.8790, gamma: [0.000644, 0.000600]}
+    frame: {constant: 0.000870}
+    gateway: {constant: 0.0}
+    counts_per_rev: 16384
+    velocity_window: 0.2
