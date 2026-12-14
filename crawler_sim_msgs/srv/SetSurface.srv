@@ -1,0 +1,5 @@
+float64 inclination_deg   # 0 floor, 90 vertical wall, 180 ceiling
+float64 heading_deg
+---
+bool success
+string message

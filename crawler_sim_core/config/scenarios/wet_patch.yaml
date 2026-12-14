@@ -1,0 +1,21 @@
+# Single-track slip on a vertical wall. The robot climbs until its left track (at hull
+# x = -0.15 when facing up) is on a wet, low-friction strip, then turns RIGHT in place, which
+# means the left track has to push upwards. It cannot get traction on the strip and slips
+# completely, while the right track grips: the robot does not rotate and creeps down.
+# The encoders report a turn that the gyro does not see.
+# (Driving straight through the strip does not slip, because the right
+# track alone can carry the robot. Turning left does not slip on the left either: the left
+# track then moves down and acts as the pivot.)
+simulation: {duration: 12.0}
+surface:
+  inclination_deg: 90.0
+  patches:
+    # mu * N as with 800 N adhesion (1250 N now); scaling mu instead makes the bristles stiff (chatter)
+    - {name: wet_left, shape: rect, center: [-0.15, 1.2], size: [0.2, 0.8], mu_static: 0.12, mu_kinetic: 0.08, adhesion_scale: 0.64}
+command:
+  segments:
+    - {duration: 1.0, v: 0.0, w: 0.0}
+    - {duration: 3.7, v: 0.3, w: 0.0}   # climb until the left track is on the strip
+    - {duration: 1.0, v: 0.0, w: 0.0}
+    - {duration: 3.0, v: 0.0, w: -0.5}  # turn right in place: the left track must push UP on the strip
+    - {duration: 3.3, v: 0.0, w: 0.0}

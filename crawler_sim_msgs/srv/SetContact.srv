@@ -1,0 +1,5 @@
+float64 mu_scale          # multiplies all friction coefficients
+float64 adhesion_scale    # multiplies the magnetic adhesion
+---
+bool success
+string message

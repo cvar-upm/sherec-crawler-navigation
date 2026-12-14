@@ -1,0 +1,310 @@
+# Default crawler simulation configuration.
+# Values marked [HW] are placeholders. Replace them with datasheet or measured values of the
+# real robot. Every key is optional; missing keys keep the built-in default.
+
+simulation:
+  seed: 42
+  duration: 40.0          # [s] offline runs (about one rectangle)
+  max_step: 1.0e-4        # [s] largest RK4 step between events
+  truth_rate: 200.0       # [Hz] ground-truth state logging / publishing
+
+# ---------------------------------------------------------------- hull plate
+surface:
+  inclination_deg: 90.0   # 0 = floor, 90 = vertical wall (hull +y points up), 180 = ceiling
+  heading_deg: 0.0        # rotation of the plate about world z
+  origin: [0.0, 0.0, 0.0]
+  size: [10.0, 6.0]       # [m] visualisation extent
+  contact:                # nominal track/hull friction
+    mu_static: 0.7
+    mu_kinetic: 0.5
+    adhesion_scale: 1.0
+  # Patch boundaries blend over this width: a sharp edge under a parked or stuck track makes the bristle
+  # forces jump at every crossing (chatter) [unsure]
+  patch_edge: 0.05        # [m]
+  # Local regions with different conditions (last match wins); mu * N as with the former 800 N
+  # adhesion (adhesion_scale * 800/1300; scaling mu instead makes the bristles stiff: chatter).
+  patches:
+    - name: wet_paint
+      shape: rect
+      center: [0.0, 2.0]
+      size: [1.0, 0.6]
+      mu_static: 0.25
+      mu_kinetic: 0.18
+      adhesion_scale: 0.6154
+    - name: thick_coating
+      shape: circle
+      center: [1.5, -1.0]
+      radius: 0.4
+      mu_static: 0.7
+      mu_kinetic: 0.5
+      adhesion_scale: 0.1846
+
+gravity: 9.81
+
+# ---------------------------------------------------------------- structural vibration
+# Track-induced vibration of the body, seen by every accelerometer (IMU, inclinometer) but not by
+# the gyro, the physics or the ground truth. Recordings (2026-10-19, accelerations high-passed
+# with a 1 s window): ~0.23 m/s^2 per axis at 0.08 m/s track speed (normal axis ~0.19),
+# 0.5-0.75 at 0.16-0.23 m/s; white at the 20-50 Hz output rates.
+vibration:
+  enabled: true
+  gain: 3.0                      # sigma = gain * |v_track|^exponent * axis_scale [m/s^2]
+  exponent: 1.0
+  axis_scale: [1.0, 1.0, 0.9]    # body x, y (in plane), z (normal)
+  tau: 3.0e-3                    # [s] correlation time [unsure: 20-50 Hz outputs cannot resolve it]
+
+# ---------------------------------------------------------------- robot
+robot:
+  mass: 15.0                 # [kg] [HW]
+  inertia_zz: 0.43           # [kg m^2] [HW]
+  com_height: 0.06           # [m] [HW]
+  track_separation: 0.30     # [m] (HullKlinSSim L)
+  track_contact_length: 0.50 # [m] [HW]
+  contact_segments: 5
+  body_size: [0.5, 0.3, 0.1]
+  track_size: [0.6, 0.075, 0.05]
+  initial_pose: {x: 0.0, y: 0.0, yaw_deg: 90.0}   # yaw 90 deg on a wall = facing up
+
+motor:                       # [HW] all of them
+  gear_ratio: 50.0
+  sprocket_radius: 0.04
+  rotor_inertia: 1.0e-5
+  viscous_friction: 1.0e-5
+  coulomb_friction: 0.005
+  torque_constant: 0.05
+  back_emf_constant: 0.05
+  winding_resistance: 0.5
+  bus_voltage: 48.0
+  current_limit: 10.0
+  # Recordings: a parked motor holds (counts unchanged, TPDO silent); with ki 0.2 the hold against
+  # the gearbox friction creeps ~2000 counts after a stop.
+  speed_kp: 0.02
+  speed_ki: 2.0
+  # Gearbox + belt: load torque / eta when driving, * eta when back-driven. Recordings: |current|
+  # driving down / up the wall at 0.08 m/s = 0.42-0.46, as with eta 0.73 (1.0 gives 0.81) [unsure]
+  gear_efficiency: 0.73
+
+contact:
+  stribeck_velocity: 0.01
+  sigma0: 500.0              # bristle stiffness per N normal load [1/m]
+  sigma1: 10.0               # bristle damping per N normal load [s/m] (~critical)
+  sigma2: 0.0
+  # [N] total magnetic adhesion [HW]. On a vertical wall the normal force comes from adhesion
+  # alone, and skid-steer turning needs friction beyond what holds the robot against gravity.
+  # Calibrated with lateral_friction_ratio to the recordings (2026-05-22, turning in place on the
+  # wall at +-0.2 m/s): yaw rate * B / (v_R - v_L) = 0.46-0.48 (gyro at 0.0038 deg/s per LSB; the
+  # earlier 0.93-0.95 came from twice that scale), and |current| turning / climbing at 0.08 m/s =
+  # 2.8-3.0: 0.471 and 2.85. Only mu * N is identifiable: mu_k * N / (m g) = 4.4 with these values.
+  # The turn ratio needs sideways friction above the along-track one (track lugs) [unsure].
+  adhesion_force: 1300.0
+  lateral_friction_ratio: 1.13  # sideways / along-track friction (track structure) [unsure]
+
+drive:
+  command_rate: 100.0
+  max_track_speed: 0.4       # [m/s] (HullKlinSSim)
+  max_track_accel: 2.0       # [m/s^2]
+  command_timeout: 0.5       # [s]
+
+slip_labels:
+  track_slip_velocity: 0.01
+  lateral_slip_velocity: 0.01
+  slide_velocity: 0.005
+
+# ---------------------------------------------------------------- sensors
+# Tags:
+#   [unsure] guessed or only roughly known: a parameter so it can be changed once known
+#   [HW]     placeholder, replace with datasheet or measured values
+sensors:
+  imu:                        # BMI088 on the sensor board, read by the board MCU
+    enabled: true
+    # Recordings on a wall (2026-10-19): turning in place shows only on gyro z, at rest up = -x,
+    # and the first drive (climbing) accelerates along -x. With the outward wall normal taken as
+    # +z (not verified: equivalent to "node 1 is the right motor"), the board is rotated 180 deg
+    # about z: x_imu = -x_body, y_imu = -y_body, z_imu = z_body.
+    mounting: {position: [0.10, 0.0, 0.08], rpy_deg: [0.0, 0.0, 180.0]}   # position [HW]
+    clock: {offset: 0.0003, drift_ppm: -6.5, jitter_std: 2.0e-6}        # board MCU oscillator; recordings: stamps show 7..13 ppm slower
+    # The MCU loop reads accelerometer and gyroscope back to back, then sends two CAN frames.
+    loop_rate: 50.0           # [Hz] [unsure] IMU messages arrive about every 20 ms
+    loop_phase: 0.0
+    spi_read_time: 5.0e-5     # [s] one SPI register read [unsure]
+    read_order: accel_first   # accel_first | gyro_first (recordings: accel always first)
+    can_tick_period: 1.0e-3   # [s] CANopen 1 ms scheduling on the board MCU
+    # Second frame queued 0 / 1 / 2 / ... CANopen ticks after the first: a number, or probabilities.
+    # Back to back (0) gives stamp differences of 0 or 1 ms; n ticks give exactly n ms.
+    # Tuned: recordings show accel->gyro stamp differences of 0/1/2/3 ms in ~15/70/11/3 %.
+    frame_spacing_ticks: [0.85, 0.0, 0.115, 0.035]   # [unsure]
+    # Sometimes the whole pair goes out 2-3 ticks late (recordings: 0-5 % of the accel stamps
+    # are >1.5 ms above their usual position).
+    first_frame_delay_ticks: [0.97, 0.0, 0.02, 0.01]  # [unsure]
+    gyro:
+      rate: 1000.0            # [Hz] gyro die output data rate
+      clock: {offset: 0.0, drift_ppm: 300.0, jitter_std: 0.0}     # die oscillator [unsure]
+      can: {id: 0x290, dlc: 6}    # [unsure] higher ID than accel: accel is always sent first
+      noise: {noise_std: 2.0e-3, bias_std: 2.0e-3, bias_walk: 1.0e-5, resolution: 1.33e-4, range: 4.36}
+    accel:
+      rate: 400.0             # [Hz] accel die output data rate
+      clock: {offset: 0.0, drift_ppm: -500.0, jitter_std: 0.0}    # die oscillator [unsure]
+      can: {id: 0x190, dlc: 6}    # [unsure]
+      noise: {noise_std: 2.0e-2, bias_std: 5.0e-2, bias_walk: 1.0e-4, resolution: 1.2e-3, range: 39.2}
+
+  inclinometer:
+    enabled: true
+    # Recordings: x_incl = -y_imu, y_incl = -x_imu, z_incl = -z_imu, i.e. with the IMU mounting
+    # above x_incl = y_body, y_incl = x_body, z_incl = -z_body (R_BS = Rz(90) * Rx(180)).
+    mounting: {position: [0.0, 0.0, 0.06], rpy_deg: [180.0, 0.0, 90.0]}   # position [HW]
+    clock: {offset: 0.0011, drift_ppm: -10.0, jitter_std: 5.0e-6}       # recordings: 9..13 ppm slower than the gateway
+    internal_rate: 200.0      # [Hz] internal filter update [unsure]
+    output_decimation: 10     # 20 Hz output [unsure] about every 50 ms
+    # Recordings: the inclinometer sees 0.83-1.05 of the vibration the IMU sees, so its filter is
+    # fast (a 50 ms filter would pass ~0.2; 3 ms gives ~0.83 with tau 3 ms vibration). 10 ms chosen
+    # by the user (2026-10-19) [unsure].
+    filter_tau: 1.0e-2        # [s]
+    include_linear_accel: true
+    # SCL3300 (api_gateway.proto). Each sample: filtered specific force + noise, from which both
+    # frames are made: the angles asin(f_i/|f|) and the acceleration. Recordings at rest
+    # (2026-10-19): 0.0038 m/s^2 per accel axis incl. quantisation, 0.024 deg per angle, both
+    # ~0.4 mrad direction noise, the two frames 80-85 % correlated.
+    accel_noise: {noise_std: 3.7e-3}   # [m/s^2] per axis (0.0038 measured minus 1-LSB quantisation)
+    scale: 0.9967                      # recordings: |f| = 9.778 m/s^2 at rest (gravity here 9.81)
+    angle_resolution: 9.5874e-5        # [rad] 182 LSB/deg (16384 LSB = 90 deg)
+    accel_resolution: 3.2689e-3        # [m/s^2] 3000 LSB/g
+    readout: {latency: 2.0e-4, jitter: 1.2e-3}   # [unsure] tuned to the spread of the recorded periods
+    # Recordings: consecutive periods alternate short / long (~47.5 / 52.5 ms), i.e. every second
+    # sample is stamped 2.1-2.6 ms later than the others.
+    alternate_delay: 2.2e-3   # [s]
+    can_tick_period: 1.0e-3   # [s]
+    can: {id: 0x1A0, dlc: 6}  # first frame: angles [unsure ID]
+    accel_frame:              # second frame of the same sample: acceleration + temperature (noise: accel_noise)
+      enabled: true
+      can: {id: 0x2A0, dlc: 8}  # [unsure ID]
+      delay_min: 2.0e-3       # [s] after the angle frame; recordings: stamps 2-4 ms apart, mostly 3
+      delay_max: 3.6e-3
+      temperature: 40.0
+
+  # Two motor controllers (CANopen nodes 1 and 2), each sending three TPDOs. There is no SYNC,
+  # so the two controllers run on independent clocks.
+  motors:
+    common:
+      sample_rate: 1000.0     # [Hz] internal sampling of encoder, current, voltage [unsure]
+      tx_latency: 5.0e-4      # [s] controller-internal delay before a TPDO is queued [unsure]
+      tx_jitter: 5.0e-4       # [s] [unsure]
+      can_tick_period: 0.0    # [s] CANopen tick of the controller; 0 = none [unsure]
+      encoder:
+        counts_per_rev: 16384 # ticks are 1/2^14 revolution; assumed of the motor shaft [unsure]
+        # Recordings: the rpm is a ~100 ms mean speed, updated on the driver's own ~100 ms cycle and
+        # held, so it lags the position counts of the same TPDO by 0.07-0.15 s (0.05 s window plus
+        # 0.015-0.095 s since the update, per motor and power-up; one motor drifted 0.03 -> 0.095 s).
+        velocity_window: 100  # samples of the rpm estimate
+        velocity_period: 0.1  # [s] update of the rpm estimate; phase random per power-up
+        velocity_drift_ppm: 0.0  # [unsure]
+        rpm_resolution: 1.0
+        temperature: 40.0
+        temperature_noise: 0.0  # > 0 makes the reading flicker by 1 degC and triggers TPDOs at standstill
+        temperature_resolution: 1.0
+        invert: false
+      # Noise and resolution (1 mA, 1 mV as in the recordings) decide how often a periodic TPDO
+      # carries unchanged values: recordings while driving ~3 % (current), ~8 % (voltage).
+      current_noise: {noise_std: 0.005, resolution: 0.001}  # [A] [unsure]
+      current_filter_tau: 0.05                              # [s] "filtered current" [unsure]
+      voltage_noise: {noise_std: 0.002, resolution: 0.001}       # [V] power voltage [unsure]
+      logic_voltage_noise: {noise_std: 0.0005, resolution: 0.001} # [V] [unsure]
+      logic_voltage: 12.0                                   # [V] recordings: ~11.97 V
+      supply_resistance: 0.05                               # [Ohm] power voltage sag [unsure]
+      pdo:
+        # Every TPDO: sent when its values changed (on_change), never twice within inhibit_time.
+        encoder:              # ticks, rpm, temperature
+          check_rate: 10.0    # [Hz] engine measurement rate, about 10 Hz
+          on_change: true     # nothing is sent while the motor stands still
+          event_timer: 0.0
+          inhibit_time: 0.1   # [s]
+          phase: 0.0          # [s] slot inside the 100 ms cycle [unsure]
+        # Currents and voltages are sent every 100 ms even when unchanged (recordings: also at
+        # standstill, often with identical values).
+        current:              # actual and filtered current
+          check_rate: 0.0     # 0 = every internal sample
+          on_change: false
+          event_timer: 0.1    # [s]
+          inhibit_time: 0.1   # [s]
+          phase: 0.012        # [s] the recordings show the 6 TPDOs spread over the cycle [unsure]
+        voltage:              # power and logic voltage
+          check_rate: 0.0
+          on_change: false
+          event_timer: 0.1    # [s]
+          inhibit_time: 0.1   # [s]
+          phase: 0.035        # [s] [unsure]
+    # Recordings: driving straight gives opposite speed signs on m1 and m2, so one motor is
+    # mounted mirrored. With the outward wall normal +z (see the IMU mounting) node 1 (m1) is the
+    # right motor and node 2 (m2) the left one, mirrored: forward = m1 > 0, m2 < 0.
+    right:                    # node 1 (m1)
+      phase: 0.0
+      clock: {offset: 0.0, drift_ppm: 25.0, jitter_std: 1.0e-6}     # [unsure]
+      pdo:                    # CAN IDs: CANopen default TPDO1..3 of node 1 [unsure which is which]
+        current: {can: {id: 0x181, dlc: 4}}
+        voltage: {can: {id: 0x281, dlc: 4}}
+        encoder: {can: {id: 0x381, dlc: 7}}
+    left:                     # node 2 (m2), mirrored
+      # Offset to node 1 depends on the power-up: -48, +39 and +9 ms in three recordings.
+      # Here a random phase in [0, 100 ms) per seed; set random_phase: 0 and phase: x to fix it.
+      phase: 0.0
+      random_phase: 0.1
+      clock: {offset: 0.0, drift_ppm: -18.0, jitter_std: 1.0e-6}    # [unsure]
+      encoder: {invert: true}
+      pdo:
+        current: {can: {id: 0x182, dlc: 4}}
+        voltage: {can: {id: 0x282, dlc: 4}}
+        encoder: {can: {id: 0x382, dlc: 7}}
+
+# ---------------------------------------------------------------- communication
+communication:
+  mode: can                   # can | ideal (perfectly synchronous, stamp = t_s)
+  can_bus:
+    bitrate: 125000           # [bit/s] about 1 ms per 8-byte frame
+    stuffing: random          # none | worst | random
+    error_probability: 0.0
+    background:               # other traffic; no CANopen SYNC on this bus
+      - {name: hb_motor_l, id: 0x701, dlc: 1, period: 1.0, phase: 0.1}   # heartbeats [unsure]
+      - {name: hb_motor_r, id: 0x702, dlc: 1, period: 1.0, phase: 0.2}
+  gateway:
+    # Timestamp taken in the CAN RX interrupt with the gateway's single clock.
+    processing_latency: 5.0e-6     # [s] interrupt latency [unsure]
+    processing_jitter: 5.0e-6      # [s] [unsure]
+    timestamp_resolution: 1.0e-3   # [s] 1 ms ticks
+    timestamp_unit: 1.0e-4         # [s] the integer timestamp counts 0.1 ms (steps of 10)
+    clock: {offset: 0.0, drift_ppm: 0.0}
+    stamp_mode: arrival            # arrival | batch (both truncate to timestamp_resolution)
+    batch_period: 1.0e-3
+    report_fresh_flags: true       # whether the motor status tells which TPDO triggered it [unsure]
+    # Race between the object-dictionary update and the streaming task: the timestamp
+    # belongs to the new frame, but the content may still be the previous frame of the same
+    # CAN ID (IMU one loop late, inclinometer one sample, motor status one TPDO ~100 ms).
+    # od_cycle: the dictionary is updated on the gateway's 1 ms cycle and the streaming task runs
+    # stream_delay after the timestamp; a frame loses the race when it ends less than
+    # stream_delay before the next cycle tick. Because the arrival phase drifts slowly, the
+    # stale messages come in clusters, as in the recordings.
+    # Recordings: ~1 % of the IMU values repeat, and ~1 % of the motor messages show two TPDO
+    # groups changing at once (the trace a stale message leaves); the motor messages otherwise
+    # carry the change of their own TPDO. So the race is rare: stale content in ~1-2 % of the
+    # messages, in clusters. (For "almost always stale" use stream_delay_max: 7.0e-6, min 0.)
+    # The keys below apply to every source; imu / inclinometer / motor override them.
+    race:
+      mode: od_cycle               # none | random | od_cycle
+      probability: 0.01            # random: chance of the stale content
+      od_update_period: 1.0e-3     # od_cycle: dictionary updated on the gateway's 1 ms cycle
+      stream_delay_min: 0.982e-3   # od_cycle: timestamp -> streaming task [s] [unsure]
+      stream_delay_max: 0.990e-3   # tuned to the recordings (see above)
+
+# ---------------------------------------------------------------- command profile
+# Runs from the start (offline CLI and ROS node). The ROS node stops using it once /cmd_vel
+# arrives. Segment kinds:
+#   {forward: d, v: speed}      drive d metres (negative = reverse) holding the heading
+#   {turn: deg, w: rate}        turn in place until the heading changed by deg (> 0 = left)
+#   {pause: s}                  stand still for s seconds
+#   {duration: s, v: .., w: ..} open-loop twist for s seconds
+# forward / turn stop on the simulator's ground truth (scripted motion, not an estimator).
+#
+# For controller this is deactivated
+command:
+  loop: false
+  segments: []
+
+events: []
