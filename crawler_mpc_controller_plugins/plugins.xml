@@ -1,0 +1,11 @@
+<library path="crawler_mpc_controller_block">
+  <class
+    name="crawler_mpc_controller_plugins/MpcControllerBlock"
+    type="crawler_mpc_controller_plugins::MpcControllerBlock"
+    base_class_type="bpe::IBlockPlugin">
+
+    <description>
+      BPE scheduled block for crawler MPC mission control.
+    </description>
+  </class>
+</library>
