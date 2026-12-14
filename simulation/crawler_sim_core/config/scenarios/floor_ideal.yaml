@@ -1,0 +1,5 @@
+# Horizontal floor with perfectly synchronous, delay-free communication (stamp = t_s).
+# Baseline for separating physics effects from timing effects.
+surface: {inclination_deg: 0.0, patches: []}
+robot: {initial_pose: {x: 0.0, y: 0.0, yaw_deg: 0.0}}
+communication: {mode: ideal}

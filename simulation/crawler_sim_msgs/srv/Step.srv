@@ -1,0 +1,5 @@
+# Advance a paused simulation.
+float64 duration
+---
+bool success
+float64 sim_time

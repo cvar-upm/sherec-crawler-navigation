@@ -1,0 +1,14 @@
+# Gravity-driven sliding on a vertical wall: magnetic adhesion temporarily drops while the
+# robot is parked (e.g. passing a thick coating / gap). Motors hold zero speed, so the
+# encoders see almost nothing while the robot slides down.
+# Run: crawler_sim_cli -c default.yaml -c scenarios/wall_slide.yaml
+simulation: {duration: 16.0}
+surface: {inclination_deg: 90.0, patches: []}
+command:
+  segments:
+    - {duration: 1.0, v: 0.0, w: 0.0}
+    - {duration: 4.0, v: 0.2, w: 0.0}   # climb
+    - {duration: 11.0, v: 0.0, w: 0.0}  # park
+events:
+  - {t: 8.0, adhesion_scale: 0.1277}    # N = 0.1277 * 1250 N: mu_s * N = 112 N < m g = 147 N  -> slides
+  - {t: 8.6, adhesion_scale: 1.0}       # adhesion recovers -> sticks again

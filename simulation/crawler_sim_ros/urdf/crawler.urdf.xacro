@@ -1,0 +1,106 @@
+<?xml version="1.0"?>
+<!-- Visual model of the magnetic hull crawler. base_link lies on the contact plane, centred
+     between the tracks, x forward, y left, z along the hull normal. Dimensions should match
+     robot.* and sensors.*.mounting in the simulator config. -->
+<robot name="crawler" xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <xacro:arg name="track_separation" default="0.30"/>
+  <xacro:arg name="track_length" default="0.60"/>
+  <xacro:arg name="track_width" default="0.075"/>
+  <xacro:arg name="track_height" default="0.05"/>
+  <xacro:arg name="body_length" default="0.50"/>
+  <xacro:arg name="body_height" default="0.10"/>
+
+  <xacro:property name="b" value="$(arg track_separation)"/>
+  <xacro:property name="tl" value="$(arg track_length)"/>
+  <xacro:property name="tw" value="$(arg track_width)"/>
+  <xacro:property name="th" value="$(arg track_height)"/>
+  <xacro:property name="bl" value="$(arg body_length)"/>
+  <xacro:property name="bh" value="$(arg body_height)"/>
+
+  <material name="body_blue"><color rgba="0.15 0.35 0.75 1"/></material>
+  <material name="track_grey"><color rgba="0.15 0.15 0.15 1"/></material>
+  <material name="sprocket"><color rgba="0.6 0.6 0.6 1"/></material>
+  <material name="front_red"><color rgba="0.9 0.1 0.1 1"/></material>
+  <material name="sensor_orange"><color rgba="1.0 0.55 0.0 1"/></material>
+
+  <link name="base_link"/>
+
+  <link name="body_link">
+    <visual>
+      <geometry><box size="${bl} ${b - tw} ${bh}"/></geometry>
+      <material name="body_blue"/>
+    </visual>
+  </link>
+  <joint name="body_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="body_link"/>
+    <origin xyz="0 0 ${th * 0.5 + bh * 0.5}"/>
+  </joint>
+
+  <link name="front_marker">
+    <visual>
+      <geometry><cylinder radius="0.03" length="0.01"/></geometry>
+      <material name="front_red"/>
+    </visual>
+  </link>
+  <joint name="front_marker_joint" type="fixed">
+    <parent link="body_link"/>
+    <child link="front_marker"/>
+    <origin xyz="${bl * 0.5 - 0.05} 0 ${bh * 0.5 + 0.005}"/>
+  </joint>
+
+  <xacro:macro name="track" params="side y sign">
+    <link name="${side}_track">
+      <visual>
+        <geometry><box size="${tl - th} ${tw} ${th}"/></geometry>
+        <material name="track_grey"/>
+      </visual>
+      <visual>
+        <origin xyz="${(tl - th) * 0.5} 0 0" rpy="${pi / 2} 0 0"/>
+        <geometry><cylinder radius="${th * 0.5}" length="${tw}"/></geometry>
+        <material name="track_grey"/>
+      </visual>
+      <visual>
+        <origin xyz="${-(tl - th) * 0.5} 0 0" rpy="${pi / 2} 0 0"/>
+        <geometry><cylinder radius="${th * 0.5}" length="${tw}"/></geometry>
+        <material name="track_grey"/>
+      </visual>
+      <visual>
+        <origin xyz="${(tl - th) * 0.5} ${sign * (tw * 0.5 + 0.003)} 0" rpy="${pi / 2} 0 0"/>
+        <geometry><cylinder radius="${th * 0.35}" length="0.006"/></geometry>
+        <material name="sprocket"/>
+      </visual>
+    </link>
+    <joint name="${side}_track_joint" type="fixed">
+      <parent link="base_link"/>
+      <child link="${side}_track"/>
+      <origin xyz="0 ${y} ${th * 0.5}"/>
+    </joint>
+  </xacro:macro>
+  <xacro:track side="left" y="${b * 0.5}" sign="1"/>
+  <xacro:track side="right" y="${-b * 0.5}" sign="-1"/>
+
+  <link name="imu_link">
+    <visual>
+      <geometry><box size="0.04 0.04 0.015"/></geometry>
+      <material name="sensor_orange"/>
+    </visual>
+  </link>
+  <joint name="imu_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="imu_link"/>
+    <origin xyz="0.10 0 0.08"/>   <!-- = sensors.imu.mounting -->
+  </joint>
+
+  <link name="inclinometer_link">
+    <visual>
+      <geometry><box size="0.05 0.03 0.02"/></geometry>
+      <material name="sensor_orange"/>
+    </visual>
+  </link>
+  <joint name="inclinometer_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="inclinometer_link"/>
+    <origin xyz="0 0 0.06"/>      <!-- = sensors.inclinometer.mounting -->
+  </joint>
+</robot>
