@@ -1,0 +1,18 @@
+# Learned delay residual: a discrete distribution of the dynamic residual per sensor group, given the
+# online timing features. Delay PDF online = mean of the hardware model's PDF + this distribution.
+
+seed: 0
+bins:                       # residual bins [s]: centers first, first + width, ...; the outer ones take the tails
+  first: -0.030
+  width: 0.001
+  count: 71
+hidden: [64, 64]            # MLP layers
+ensemble: 5                 # members, each on a bootstrap of the train configurations (1: one MLP, all of them)
+epochs: 60                  # at most; stops when the validation loss has not improved for `patience` epochs
+patience: 3
+batch: 4096
+learning_rate: 0.001
+weight_decay: 0.0001
+max_train_rows: 1000000     # per group
+# Features of the configuration (hardware prior) are left out: they identify a training configuration.
+exclude: [f_prior_median, f_prior_std, f_pred_mean, f_pred_std, f_new_content]

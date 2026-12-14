@@ -1,0 +1,9 @@
+# Delay PDFs per channel for the ideal timing: no transport delay, only the gateway's 1 ms clock (the ideal gateway
+# stamps at the next tick after the sample): delay uniform in [0, 1) ms.
+channels:
+  gyro: {delay: [0.0001, 0.0003, 0.0005, 0.0007, 0.0009], probability: [0.2, 0.2, 0.2, 0.2, 0.2]}
+  accel: {delay: [0.0001, 0.0003, 0.0005, 0.0007, 0.0009], probability: [0.2, 0.2, 0.2, 0.2, 0.2]}
+  inclinometer: {delay: [0.0001, 0.0003, 0.0005, 0.0007, 0.0009], probability: [0.2, 0.2, 0.2, 0.2, 0.2]}
+  inclinometer_accel: {delay: [0.0001, 0.0003, 0.0005, 0.0007, 0.0009], probability: [0.2, 0.2, 0.2, 0.2, 0.2]}
+  motor_encoder_l: {delay: [0.0001, 0.0003, 0.0005, 0.0007, 0.0009], probability: [0.2, 0.2, 0.2, 0.2, 0.2]}
+  motor_encoder_r: {delay: [0.0001, 0.0003, 0.0005, 0.0007, 0.0009], probability: [0.2, 0.2, 0.2, 0.2, 0.2]}
