@@ -1,0 +1,14 @@
+<library path="hkkn_aruco_plugins">
+  <class
+    name="hkkn_aruco_plugins/ArucoDetectionBlock"
+    type="hkkn_aruco_plugins::ArucoDetectionBlock"
+    base_class_type="bpe::IBlockPlugin">
+    <description>Aruco detector block.</description>
+  </class>
+  <class
+    name="hkkn_aruco_plugins/VideoCaptureBlock"
+    type="hkkn_aruco_plugins::VideoCaptureBlock"
+    base_class_type="bpe::IBlockPlugin">
+    <description>VideoCapture from OpenCV.</description>
+  </class>
+</library>
