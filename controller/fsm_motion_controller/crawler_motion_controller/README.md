@@ -1,6 +1,20 @@
+<!-- SPDX-FileCopyrightText: 2026 Universidad Politécnica de Madrid (UPM) - CVAR-UPM -->
+<!-- SPDX-License-Identifier: BSD-3-Clause -->
+
 # crawler_motion_controller
 
 Initial C++20 ROS 2 package providing a **single BPE timer block**, not a ROS 2 node.
+
+## Authors and development history
+
+- **Santiago Tapia-Fernández** — design and implementation of the current
+  FSM-based motion controller and its integration with the Block Plugin Engine (BPE).
+- **Pedro Espinosa Angulo** and **Irene Fernández Albares** — contributions to
+  earlier implementations of the crawler motion controller within SHEREC.
+
+The current controller builds on the experience acquired in those earlier
+developments. This package is distributed under the BSD 3-Clause License
+(see [LICENSE](LICENSE)).
 
 ## Integration
 

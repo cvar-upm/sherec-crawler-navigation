@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Universidad Politécnica de Madrid (UPM) - CVAR-UPM
+# SPDX-License-Identifier: BSD-3-Clause
+
 cmake_minimum_required(VERSION 3.16)
 project(crawler_motion_controller)
 
@@ -36,4 +39,6 @@ ament_target_dependencies(${PROJECT_NAME}_plugins
 pluginlib_export_plugin_description_file(block_plugin_engine plugins.xml)
 install(TARGETS ${PROJECT_NAME}_plugins LIBRARY DESTINATION lib)
 install(DIRECTORY config DESTINATION share/${PROJECT_NAME})
+install(FILES LICENSE DESTINATION share/${PROJECT_NAME})
+
 ament_package()

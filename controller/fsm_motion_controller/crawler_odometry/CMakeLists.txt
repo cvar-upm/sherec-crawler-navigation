@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Universidad Politécnica de Madrid (UPM) - CVAR-UPM
+# SPDX-License-Identifier: BSD-3-Clause
+
 cmake_minimum_required(VERSION 3.16)
 project(crawler_odometry)
 
@@ -35,5 +38,7 @@ if(BUILD_TESTING)
   target_compile_features(test_geometric_integrator PUBLIC cxx_std_20)
   target_include_directories(test_geometric_integrator PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
 endif()
+
+install(FILES LICENSE DESTINATION share/${PROJECT_NAME})
 
 ament_package()

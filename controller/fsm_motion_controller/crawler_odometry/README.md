@@ -1,8 +1,24 @@
+<!-- SPDX-FileCopyrightText: 2026 Universidad Politécnica de Madrid (UPM) - CVAR-UPM -->
+<!-- SPDX-License-Identifier: BSD-3-Clause -->
+
 # crawler_odometry
 
 BPE plugins for simple crawler odometry. V1: `crawler_odometry/GeometricOdometryBlock`.
 This package is intended to live beside `crawler_motion_controller` in the same repository.
 No headers are exported; `src/details` contains the reusable, ROS-independent geometry.
+
+## Authors and development history
+
+- Santiago Tapia-Fernández
+- Pedro Espinosa Angulo
+- Irene Fernández Albares
+
+The current BPE-based odometry package was developed by Santiago Tapia-Fernández
+and builds on previous odometry developments carried out within SHEREC by
+the authors.
+
+This package is distributed under the BSD 3-Clause License
+(see [LICENSE](LICENSE)).
 
 ## V1 mathematical model
 

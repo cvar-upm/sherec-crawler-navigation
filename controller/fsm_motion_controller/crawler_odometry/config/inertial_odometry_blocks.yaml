@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Universidad Politécnica de Madrid (UPM) - CVAR-UPM
+# SPDX-License-Identifier: BSD-3-Clause
+
 # EXAMPLE FRAGMENT for V2. Merge these blocks into the main BPE configuration.
 # V1 and V2 can coexist, but must use different output labels and ROS topics.
 # Shared sensor inputs can be reused if a matching boundary is already present.
