@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Universidad Politécnica de Madrid (UPM) - CVAR-UPM
+# SPDX-License-Identifier: BSD-3-Clause
+
 # Last known communication and control-session status.
 # 'logged_in' reflects the last confirmed state, not guaranteed current authority.
 builtin_interfaces/Time stamp

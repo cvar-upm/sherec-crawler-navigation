@@ -1,7 +1,20 @@
+<!-- SPDX-FileCopyrightText: 2026 Universidad Politécnica de Madrid (UPM) - CVAR-UPM -->
+<!-- SPDX-License-Identifier: BSD-3-Clause -->
+
 # SCN MSGs
 
 This is the package for holding the ROS2 messages for the interfaces of
 the SHEREC Crawler Navigation.
+
+## Authors
+
+- Santiago Tapia-Fernández
+- Julián Camilo Giraldo Castro
+- Guanliang Li
+
+This package is distributed under the BSD 3-Clause License (see `LICENSE`).
+
+## Message definitions
 
 ROS 2 message definitions for crawler observations and connection status.
 
