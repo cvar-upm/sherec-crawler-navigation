@@ -1,0 +1,36 @@
+<?xml version="1.0"?>
+<!-- SPDX-FileCopyrightText: 2026 Universidad Politécnica de Madrid (UPM) - CVAR-UPM -->
+<!-- SPDX-License-Identifier: BSD-3-Clause -->
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
+  <name>scn_sim_ros</name>
+  <version>0.1.0</version>
+  <description>ROS 2 node, robot model, rviz configuration and launch files for the crawler simulator.</description>
+  <maintainer email="gi.cvar@upm.es">CVAR-UPM</maintainer>
+  <maintainer email="cvar.upm3@gmail.com">CVAR-UPM (Development Team)</maintainer>
+  <maintainer email="santiago.tapia@upm.es">Santiago Tapia-Fernández</maintainer>
+  <license>BSD-3-Clause</license>
+  <author email="guanliang.li@externos.upm.es">Guanliang Li</author>
+
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <depend>scn_sim_core</depend>
+  <depend>scn_sim_msgs</depend>
+  <depend>scn_msgs</depend>
+  <depend>rclcpp</depend>
+  <depend>rosgraph_msgs</depend>
+  <depend>geometry_msgs</depend>
+  <depend>nav_msgs</depend>
+  <depend>std_msgs</depend>
+  <depend>std_srvs</depend>
+  <depend>visualization_msgs</depend>
+  <depend>tf2_ros</depend>
+  <test_depend>ament_cmake_gtest</test_depend>
+  <exec_depend>robot_state_publisher</exec_depend>
+  <exec_depend>xacro</exec_depend>
+  <exec_depend>rviz2</exec_depend>
+  <exec_depend>scn_rviz_plugins</exec_depend>
+
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>

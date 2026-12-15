@@ -21,7 +21,7 @@ blocks:
 
   # Keep a window of the latest messages of each motor, so none is lost.
   - name: motor1_input
-    type: crawler_estimator_plugins/MotorStatusWindowInputBlock
+    type: scn_estimator_plugins/MotorStatusWindowInputBlock
     config:
       topic: /crawler/motor1/raw
       blackboard_output: motor1
@@ -29,7 +29,7 @@ blocks:
       qos_depth: 100
 
   - name: motor2_input
-    type: crawler_estimator_plugins/MotorStatusWindowInputBlock
+    type: scn_estimator_plugins/MotorStatusWindowInputBlock
     config:
       topic: /crawler/motor2/raw
       blackboard_output: motor2
@@ -61,12 +61,12 @@ blocks:
       qos_depth: 100
 
   - name: state_estimator
-    type: crawler_estimator_plugins/StateEstimatorBlock
+    type: scn_estimator_plugins/StateEstimatorBlock
     execution:
       policy: timer
       period: 5ms
     config:
-      config_directory: package://crawler_estimator_bringup/config   # for relative files (timing, delay PDFs)
+      config_directory: package://scn_estimator_bringup/config   # for relative files (timing, delay PDFs)
       gyro_input: gyro
       motor1_input: motor1
       motor2_input: motor2
@@ -278,7 +278,7 @@ blocks:
       base_frame: estimated_base_link
 
   - name: estimator_path
-    type: crawler_estimator_plugins/EstimatorPathBlock
+    type: scn_estimator_plugins/EstimatorPathBlock
     execution:
       policy: timer
       period: 100ms
@@ -310,7 +310,7 @@ blocks:
       period: 10ms
     config:
       topic: /estimator/diagnostics
-      ros_type: crawler_estimator_msgs/msg/EstimatorDiagnostics
+      ros_type: scn_estimator_msgs/msg/EstimatorDiagnostics
       blackboard_input: estimator_diagnostics
       qos_depth: 20
 
@@ -336,7 +336,7 @@ blocks:
 
   # Motion controller: consumes the estimator output directly from Blackboard.
   - name: crawler_controller
-    type: crawler_motion_controller/MotionControllerBlock
+    type: scn_motion_controller/MotionControllerBlock
     execution:
       policy: timer
       period: 20ms

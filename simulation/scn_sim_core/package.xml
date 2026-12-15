@@ -1,0 +1,24 @@
+<?xml version="1.0"?>
+<!-- SPDX-FileCopyrightText: 2026 Universidad Politécnica de Madrid (UPM) - CVAR-UPM -->
+<!-- SPDX-License-Identifier: BSD-3-Clause -->
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
+  <name>scn_sim_core</name>
+  <version>0.1.0</version>
+  <description>ROS-independent event-driven simulator of a magnetic hull crawler: 3D inclined-plate
+    dynamics with friction-based slip, sensors, CAN/CANopen timing and gateway timestamps.</description>
+  <maintainer email="gi.cvar@upm.es">CVAR-UPM</maintainer>
+  <maintainer email="cvar.upm3@gmail.com">CVAR-UPM (Development Team)</maintainer>
+  <maintainer email="santiago.tapia@upm.es">Santiago Tapia-Fernández</maintainer>
+  <license>BSD-3-Clause</license>
+  <author email="guanliang.li@externos.upm.es">Guanliang Li</author>
+
+  <buildtool_depend>cmake</buildtool_depend>
+  <depend>eigen</depend>
+  <depend>yaml-cpp</depend>
+  <test_depend>gtest</test_depend>
+
+  <export>
+    <build_type>cmake</build_type>
+  </export>
+</package>

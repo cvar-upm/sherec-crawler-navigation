@@ -3,7 +3,7 @@
 
 #pragma once
 
-#include "scn_planning/coverage_lanes.hpp"
+#include "coverage_lanes.hpp"
 #include <vector>
 
 namespace scn_planning::test {

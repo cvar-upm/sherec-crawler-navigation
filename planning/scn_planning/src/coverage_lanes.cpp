@@ -1,8 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Universidad Politécnica de Madrid (UPM) - CVAR-UPM
 // SPDX-License-Identifier: BSD-3-Clause
 
-#include "scn_planning/coverage_lanes.hpp"
-#include "scn_planning/geometry.hpp"
+#include "coverage_lanes.hpp"
+#include "geometry.hpp"
 
 #include <algorithm>
 #include <cmath>

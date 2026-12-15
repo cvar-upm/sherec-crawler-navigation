@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Universidad Politécnica de Madrid (UPM) - CVAR-UPM
 // SPDX-License-Identifier: BSD-3-Clause
 
-#include "scn_planning/geometry.hpp"
+#include "geometry.hpp"
 #include "tools/test_support.hpp"
 #include "tools/test_entry.hpp"
 

@@ -1,0 +1,26 @@
+<?xml version="1.0"?>
+<!-- SPDX-FileCopyrightText: 2026 Universidad Politécnica de Madrid (UPM) - CVAR-UPM -->
+<!-- SPDX-License-Identifier: BSD-3-Clause -->
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
+  <name>scn_estimator_bringup</name>
+  <version>0.0.0</version>
+  <description>Configuration and launch files for the crawler estimator</description>
+  <maintainer email="gi.cvar@upm.es">CVAR-UPM</maintainer>
+  <maintainer email="cvar.upm3@gmail.com">CVAR-UPM (Development Team)</maintainer>
+  <maintainer email="santiago.tapia@upm.es">Santiago Tapia-Fernández</maintainer>
+  <license>BSD-3-Clause</license>
+  <author email="guanliang.li@externos.upm.es">Guanliang Li</author>
+
+  <buildtool_depend>ament_cmake</buildtool_depend>
+
+  <exec_depend>block_plugin_engine</exec_depend>
+  <exec_depend>bpe_ros_boundary_plugins</exec_depend>
+  <exec_depend>scn_estimator_plugins</exec_depend>
+  <exec_depend>scn_msgs</exec_depend>
+  <exec_depend>nav_msgs</exec_depend>
+
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>

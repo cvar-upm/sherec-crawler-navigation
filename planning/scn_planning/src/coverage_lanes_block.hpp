@@ -9,7 +9,7 @@
 #include <std_msgs/msg/string.hpp>
 #include <scn_msgs/msg/coverage_request.hpp>
 #include <scn_msgs/msg/coverage_lanes_result.hpp>
-#include "scn_planning/coverage_lanes.hpp"
+#include "coverage_lanes.hpp"
 
 namespace scn_planning {
 

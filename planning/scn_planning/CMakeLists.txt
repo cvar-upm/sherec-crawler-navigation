@@ -8,9 +8,8 @@ option(SCN_GEOMETRY_ONLY "Build the standalone geometric core without ROS 2" OFF
 add_library(scn_coverage_geometry STATIC src/geometry.cpp src/coverage_lanes.cpp)
 set_target_properties(scn_coverage_geometry PROPERTIES POSITION_INDEPENDENT_CODE ON)
 target_compile_features(scn_coverage_geometry PUBLIC cxx_std_20)
-target_include_directories(scn_coverage_geometry PUBLIC
-  $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
-  $<INSTALL_INTERFACE:include>)
+# The geometry library is internal to this package (plugins and tests).
+target_include_directories(scn_coverage_geometry PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
 
 if(SCN_GEOMETRY_ONLY)
   include(CTest)
@@ -37,10 +36,7 @@ ament_target_dependencies(${PROJECT_NAME}_plugins
   block_plugin_engine pluginlib geometry_msgs std_msgs scn_msgs)
 pluginlib_export_plugin_description_file(block_plugin_engine plugins.xml)
 install(TARGETS ${PROJECT_NAME}_plugins LIBRARY DESTINATION lib)
-install(TARGETS scn_coverage_geometry EXPORT export_scn_coverage_geometry ARCHIVE DESTINATION lib)
-install(DIRECTORY include/ DESTINATION include)
 install(DIRECTORY config DESTINATION share/${PROJECT_NAME})
-ament_export_targets(export_scn_coverage_geometry HAS_LIBRARY_TARGET)
 
 if(BUILD_TESTING)
   find_package(ament_cmake_gtest REQUIRED)

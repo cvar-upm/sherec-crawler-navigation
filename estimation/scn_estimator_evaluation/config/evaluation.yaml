@@ -1,0 +1,223 @@
+# SPDX-FileCopyrightText: 2026 Universidad Politécnica de Madrid (UPM) - CVAR-UPM
+# SPDX-License-Identifier: BSD-3-Clause
+
+# Offline evaluation: simulate each case and seed, replay through the estimator, compare with the truth.
+
+# The estimator configuration under evaluation. estimator_config and the delay/timing files below are relative to
+# estimator_config_dir: a path relative to this file, or package://NAME/path.
+estimator_config_dir: package://scn_estimator_bringup/config
+estimator_config: estimator.yaml
+estimator_block: state_estimator
+seeds: [1, 2, 3]
+
+output_dir: eval_out                 # relative to the current directory
+plots: true
+slip_estimator: config               # config | off | detector | filter | labels | velocity
+
+metrics:
+  grid_rate: 100.0                   # [Hz]
+  slip_margin: 0.15                  # [s] widening of the slip intervals
+  nees_start: 0.5                    # [s]
+  estimate_hold: propagate           # latest estimate at a grid time: propagate (process model) | hold (as is)
+  slip_variance_floor: 1.0e-4        # [(m/s)^2]
+  severe_slip: 0.05                  # [m/s]
+  # [m] truth slip relative to the nominal turn (ground speed u -+ r B/2), as the estimator's effective
+  # track_separation; the skid of a normal turn is no slip. Unset: the simulator's slip (geometric B).
+  nominal_track_separation: 0.796
+  track_slip_velocity: 0.01          # [m/s] label threshold (simulator slip_labels)
+
+# Estimator config changes by name, merged into the estimator block; --estimator-override NAME | none.
+estimator_override: none
+estimator_overrides:
+  # The robot's values (as in crawler_ws config/estimator_tcp_interface.yaml).
+  robot_sensor_filters:
+    specific_force: {filter_tau: 0.0}
+    context: {force_per_current: 11.5}    # [N/A] recordings: 8.3 N/A / efficiency 0.72
+
+# Timing variants (--timing). Without options: the sequential EKF. Else the fixed lag with
+#   oracle: none | ids (sample ids only) | times (true sampling times)
+#   delay_pdf: PDF file (make_delay_pdf.py, relative to this file), or `case` for the case's delay_pdf
+#   timing_model: hardware timing file (calibrate_timing_model.py), or `case` for the case's timing_model
+#   learned_model: learned delay residual (train_delay_model.py) on top of timing_model, or `case`
+#   delay_model: options of the estimator's delay_model (type, mode, shift, spread, min_probability, ...)
+#   estimator: other estimator config changes
+# The oracle's sample ids come before the online ones (delay_model.sample_identity).
+default_delay_pdf: delay_pdf/sim_default.yaml   # PDFs of crawler_simulator/data/sim_default_v2 (CAN timing)
+default_timing_model: timing_model/sim_default.yaml
+default_learned_model: learned_delay/sim_random.yaml   # trained on randomized timing (scn_estimator_learning)
+timings:
+  gateway: {}
+  ids: {oracle: ids}                    # gateway stamps, each sample used once
+  ids_online: {delay_model: {type: gateway}}   # the same with online sample ids
+  known: {oracle: times}
+  mean: {oracle: ids, delay_pdf: case, delay_model: {mode: mean}}
+  pdf: {oracle: ids, delay_pdf: case}
+  pdf_online: {delay_pdf: case}        # online sample ids
+  hardware_base: {timing_model: case, delay_model: {lattice: false}}   # hardware timing model, online ids
+  hardware: {timing_model: case}       # with the sampling lattice
+  hardware_offsets: {timing_model: case, estimator: {fixed_lag: {time_offsets: {enabled: true}}}}   # in the filter
+  hardware_xcorr: {timing_model: case, estimator: {time_offset_estimation: {enabled: true}}}  # from the sensors
+  hardware_xcorr_incl: {timing_model: case, estimator: {time_offset_estimation: {enabled: true, prior_std: [0.02, 1.0e-6, 1.0e-6]}}}
+  learned: {timing_model: case, learned_model: case}   # hardware + learned residual
+  learned_offsets: {timing_model: case, learned_model: case, estimator: {fixed_lag: {time_offsets: {enabled: true}}}}
+  learned_xcorr: {timing_model: case, learned_model: case, estimator: {time_offset_estimation: {enabled: true}}}
+  # Slip filter at the true sampling times (M9). The oracle's sample ids also reach the fixed lag.
+  known_slip: {oracle: times, estimator: {slip_filter: {time_source: oracle}}}
+  learned_ids: {timing_model: case, learned_model: case, oracle: times, estimator: {slip_filter: {time_source: gateway}}}   # control of learned_slip
+  learned_slip: {timing_model: case, learned_model: case, oracle: times, estimator: {slip_filter: {time_source: oracle}}}
+  # Slip filter at the delay model's sampling times (online; the estimator.yaml default since 2026-10-29, 13.23),
+  # and at the gateway stamps with the same delay model (the default before).
+  learned_model_slip: {timing_model: case, learned_model: case, estimator: {slip_filter: {time_source: model}}}
+  learned_gateway_slip: {timing_model: case, learned_model: case, estimator: {slip_filter: {time_source: gateway}}}
+  # Mismatched PDFs.
+  pdf_default: {oracle: ids, delay_pdf: delay_pdf/sim_default.yaml}
+  pdf_shift: {oracle: ids, delay_pdf: case, delay_model: {shift: 0.01}}
+  pdf_narrow: {oracle: ids, delay_pdf: case, delay_model: {spread: 0.25}}
+  pdf_wide: {oracle: ids, delay_pdf: case, delay_model: {spread: 3.0}}
+
+# Cases: simulator config files (scn_sim_core/config) and an overlay; delay_pdf: PDF of the case's timing.
+# A case may also have `estimator`: estimator config changes of its own, after those of the timing variant.
+# Low-friction patches: mu * N as with the former 800 N adhesion (adhesion_scale 800/1250 at 1250 N; scaling mu instead
+# makes the bristles stiff: chatter), so that H-K stay slip stress cases (G: see there).
+cases:
+  - name: A
+    description: turn, dry (normal skid-steer turn, slides down the wall), ideal timing
+    sim_config: [default.yaml, scenarios/wet_patch.yaml]
+    overlay: {surface: {patches: []}, communication: {mode: ideal}}
+    delay_pdf: &ideal_pdf delay_pdf/zero.yaml
+    timing_model: &ideal_timing timing_model/zero.yaml
+  - name: B
+    description: turn, dry (normal skid-steer turn, slides down the wall), CAN timing
+    sim_config: [default.yaml, scenarios/wet_patch.yaml]
+    overlay: {surface: {patches: []}}
+  - name: C
+    description: turn, wet strip (severe slip), ideal timing
+    sim_config: [default.yaml, scenarios/wet_patch.yaml]
+    overlay: {communication: {mode: ideal}}
+    delay_pdf: *ideal_pdf
+    timing_model: *ideal_timing
+  - name: D
+    description: turn, wet strip (severe slip), CAN timing
+    sim_config: [default.yaml, scenarios/wet_patch.yaml]
+  - name: E
+    description: straight, dry (no slip), ideal timing
+    sim_config: [default.yaml]
+    delay_pdf: *ideal_pdf
+    timing_model: *ideal_timing
+    overlay: &straight               # E-F: straight, no slip
+      simulation: {duration: 12.0}
+      surface: {patches: []}
+      communication: {mode: ideal}
+      command:
+        segments:
+          - {duration: 1.0, v: 0.0, w: 0.0}
+          - {duration: 3.7, v: 0.3, w: 0.0}
+          - {duration: 1.0, v: 0.0, w: 0.0}
+          - {duration: 3.7, v: -0.3, w: 0.0}
+          - {duration: 2.6, v: 0.0, w: 0.0}
+  - name: F
+    description: straight, dry (no slip), CAN timing
+    sim_config: [default.yaml]
+    overlay:
+      <<: *straight
+      communication: {mode: can}
+  - name: G
+    description: straight, wet strip under the right track (no spin, false-alarm check), CAN timing
+    sim_config: [default.yaml]
+    overlay:
+      simulation: {duration: 12.0}
+      surface:
+        # The dry track alone holds the robot (mu_k N = 245 N > m g; 0.3-0.45 alike, 0.25: both slide). The patch:
+        # adhesion_scale 0.6 * 800/1250 as before (a patch starts from the base contact). The same N as at 2800 N.
+        # With the calibrated lateral_friction_ratio 1.275 the dry track also holds the yaw, so the wet track rolls
+        # along without spinning (right-track slip ~4 mm, also at mu_k 0.04 / adhesion_scale 0.1; at k 0.4 it spun
+        # 0.16 m). G thus checks for false alarms on a wet strip; one-sided spin is covered by C, D, T, M.
+        contact: {mu_static: 0.7, mu_kinetic: 0.5, adhesion_scale: 0.784}
+        patches:
+          - {name: wet_right, shape: rect, center: [0.15, 0.8], size: [0.2, 0.6], mu_static: 0.12, mu_kinetic: 0.08, adhesion_scale: 0.384}
+      command:
+        segments:
+          - {duration: 1.0, v: 0.0, w: 0.0}
+          - {duration: 3.7, v: 0.3, w: 0.0}
+          - {duration: 1.0, v: 0.0, w: 0.0}
+          - {duration: 3.7, v: -0.3, w: 0.0}
+          - {duration: 2.6, v: 0.0, w: 0.0}
+  - name: H
+    description: straight, wet band under both tracks (both spin, slides back), CAN timing
+    sim_config: [default.yaml]
+    overlay:
+      simulation: {duration: 12.0}
+      surface:
+        patches:
+          - {name: wet_band, shape: rect, center: [0.0, 1.0], size: [1.0, 0.6], mu_static: 0.14, mu_kinetic: 0.1, adhesion_scale: 0.64}
+      command:
+        segments:
+          - {duration: 1.0, v: 0.0, w: 0.0}
+          - {duration: 4.0, v: 0.3, w: 0.0}
+          - {duration: 2.0, v: 0.0, w: 0.0}
+          - {duration: 2.5, v: -0.3, w: 0.0}
+          - {duration: 2.5, v: 0.0, w: 0.0}
+  - name: I
+    description: parked, adhesion drops (slides ~1 m with the tracks standing), CAN timing
+    sim_config: [default.yaml, scenarios/wall_slide.yaml]
+  - name: K
+    description: straight, stuck on a wet band, both tracks spin for ~3.5 s, CAN timing
+    sim_config: [default.yaml]
+    overlay:
+      simulation: {duration: 12.0}
+      surface:
+        patches:
+          - {name: wet_band, shape: rect, center: [0.0, 1.0], size: [1.0, 0.6], mu_static: 0.14, mu_kinetic: 0.1, adhesion_scale: 0.64}
+      command:
+        segments:
+          - {duration: 1.0, v: 0.0, w: 0.0}
+          - {duration: 6.0, v: 0.3, w: 0.0}
+          - {duration: 1.0, v: 0.0, w: 0.0}
+          - {duration: 2.5, v: -0.3, w: 0.0}
+          - {duration: 1.5, v: 0.0, w: 0.0}
+  # S-T: timing stress. Slower, busier bus and longer device latencies (not measured, for the delay study).
+  - name: S
+    description: straight, dry (no slip), stressed CAN timing
+    sim_config: [default.yaml]
+    delay_pdf: &stressed_pdf delay_pdf/sim_stress.yaml   # crawler_simulator/data/sim_stress_v2 (this timing)
+    timing_model: &stressed_timing timing_model/sim_stress.yaml
+    overlay:
+      <<: *straight
+      communication: &stressed_bus
+        mode: can
+        can_bus:
+          bitrate: 50000
+          background:
+            - {name: hb_motor_l, id: 0x701, dlc: 1, period: 1.0, phase: 0.1}
+            - {name: hb_motor_r, id: 0x702, dlc: 1, period: 1.0, phase: 0.2}
+            - {name: load_1, id: 0x080, dlc: 8, period: 0.010, phase: 0.001}
+            - {name: load_2, id: 0x0A0, dlc: 8, period: 0.010, phase: 0.004}
+            - {name: load_3, id: 0x0C0, dlc: 8, period: 0.020, phase: 0.007}
+      sensors: &stressed_devices
+        imu: {first_frame_delay_ticks: [0.4, 0.2, 0.2, 0.1, 0.1]}
+        inclinometer: {readout: {latency: 1.0e-2, jitter: 5.0e-3}}
+        motors: {common: {tx_latency: 2.0e-2, tx_jitter: 1.0e-2}}
+  - name: T
+    description: turn, wet strip (severe slip), stressed CAN timing
+    sim_config: [default.yaml, scenarios/wet_patch.yaml]
+    delay_pdf: *stressed_pdf
+    timing_model: *stressed_timing
+    overlay:
+      communication: *stressed_bus
+      sensors: *stressed_devices
+  # M: a timing no calibration has seen (delay PDF and timing model: the defaults of CAN timing).
+  - name: M
+    description: turn, wet strip (severe slip), moderately loaded bus (unseen timing)
+    sim_config: [default.yaml, scenarios/wet_patch.yaml]
+    overlay:
+      communication:
+        mode: can
+        can_bus:
+          bitrate: 100000
+          background:
+            - {name: hb_motor_l, id: 0x701, dlc: 1, period: 1.0, phase: 0.1}
+            - {name: hb_motor_r, id: 0x702, dlc: 1, period: 1.0, phase: 0.2}
+            - {name: load_1, id: 0x080, dlc: 8, period: 0.010, phase: 0.001}
+            - {name: load_2, id: 0x0A0, dlc: 8, period: 0.010, phase: 0.006}
+      sensors:
+        motors: {common: {tx_latency: 1.0e-2, tx_jitter: 5.0e-3}}

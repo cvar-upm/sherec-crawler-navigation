@@ -1,0 +1,46 @@
+# SPDX-FileCopyrightText: 2026 Universidad Politécnica de Madrid (UPM) - CVAR-UPM
+# SPDX-License-Identifier: BSD-3-Clause
+
+# Delay dataset: simulated runs with randomized timing, replayed through the hardware timing model.
+# Each timing configuration gets a calibration run (its own motion and seed) for its timing file, then runs.
+
+output_dir: delay_dataset            # relative to the current directory
+seed: 1
+configs: 200                         # timing configurations (the effective samples of the timing level)
+runs_per_config: 2
+calibration_duration: 60.0           # [s]
+run_duration: 40.0                   # [s]
+mismatch_probability: 0.3            # a run uses the timing file of another configuration (calibration error)
+splits: {train: 0.7, validation: 0.15, test: 0.15}   # by configuration
+
+estimator_config: ""                 # empty: estimator.yaml of scn_estimator_bringup
+estimator_block: state_estimator
+
+randomization:
+  bitrate: [50000, 100000, 125000, 250000]       # [bit/s], one of
+  background_frames: [0, 4]                       # count, uniform integer
+  background_period: [0.005, 0.05]                # [s]
+  background_id: [0x050, 0x300]                   # CAN id: lower = higher priority
+  max_background_load: 0.7                        # of the bus; more is drawn again (an overloaded bus starves)
+  high_load:                                      # emphasis: the dynamic residual is largest on a busy bus
+    probability: 0.35                             # of a configuration
+    bitrate: [50000, 100000]                      # [bit/s], one of
+    background_frames: [2, 4]                     # count, uniform integer
+    background_load: [0.3, 0.7]                   # of the bus (cases S, T: 0.68)
+    high_priority: 0.5                            # probability: all background ids below the devices' (S, T)
+  motor_tx_latency: [0.0005, 0.025]               # [s]
+  motor_tx_jitter: [0.0, 0.01]                    # [s]
+  inclinometer_readout_latency: [0.0, 0.015]      # [s]
+  inclinometer_readout_jitter: [0.0, 0.005]       # [s]
+  imu_first_frame_delay_ticks:                    # probabilities of 0, 1, 2, ... ticks, one of
+    - [0.97, 0.0, 0.02, 0.01]
+    - [0.6, 0.2, 0.1, 0.1]
+    - [0.4, 0.2, 0.2, 0.1, 0.1]
+  wet_patch_probability: 0.4
+  motion:
+    segments: [6, 14]                             # count
+    forward_speed: [0.05, 0.3]                    # [m/s], also backwards
+    forward_distance: [0.2, 1.0]                  # [m]
+    turn_angle: [20.0, 120.0]                     # [deg], either side
+    turn_rate: [0.2, 0.6]                         # [rad/s]
+    pause: [0.2, 1.5]                             # [s]

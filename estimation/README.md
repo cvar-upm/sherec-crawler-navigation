@@ -12,7 +12,7 @@ ROS 2 Humble, C++17.
 
 **Author:** Guanliang Li.
 
-The software is distributed under the BSD 3-Clause License (see [LICENSE](crawler_estimator_core/LICENSE)).
+The software is distributed under the BSD 3-Clause License (see [LICENSE](scn_estimator_core/LICENSE)).
 
 ## Features
 
@@ -77,7 +77,7 @@ The software is distributed under the BSD 3-Clause License (see [LICENSE](crawle
   counts (count change over mean speed, rounded to whole periods; `counts_per_rev` and
   `velocity_window` of the timing file), so they stay unambiguous under heavy bus jitter;
   `export_features: true`: each prediction carries the online `TimingFeatures`, written by the
-  replay's `--delay-report` as `f_*` columns, for `crawler_estimator_learning`); `learned`
+  replay's `--delay-report` as `f_*` columns, for `scn_estimator_learning`); `learned`
   (`LearnedDelayModel`: the hardware model plus a learned residual, a `model_file` made by
   `train_delay_model`: for a new sample, the mean of the hardware PDF plus a discrete distribution of
   the residual given the timing features (an ensemble, averaged), mixed with the hardware PDF, at least
@@ -105,17 +105,17 @@ The software is distributed under the BSD 3-Clause License (see [LICENSE](crawle
 
 | Package | Content |
 |---|---|
-| `crawler_estimator_core` | Measurement manager, EKF, estimator pipeline, `GatewayObservationAdapter` (crawler_msgs observations -> raw samples); ROS independent, unit tests |
-| `crawler_estimator_plugins` | BPE blocks `StateEstimatorBlock`, `EstimatorPathBlock`, `EstimatorTfBlock` (estimated odometry -> `tf2_msgs/TFMessage` for a `RosOutputBlock` on `/tf`), `MotorStatusWindowInputBlock` |
-| `crawler_estimator_msgs` | `MotorStatusWindow` (blackboard value of a motor input: `crawler_msgs/CrawlerMotor` window), `SlipEstimate`, `EstimatorDiagnostics` |
-| `crawler_estimator_bringup` | `config/estimator.yaml` (blocks, topics, parameters), delay PDFs, timing and learned delay models |
-| `crawler_estimator_evaluation` | Evaluation against the simulator truth: `crawler_estimator_replay`, `evaluate_offline.py`, `config/evaluation.yaml`, `slip_evaluation.py`, `make_delay_pdf.py`, `calibrate_timing_model.py`; offline estimate of a rosbag: `crawler_estimator_bag`, `estimate_bag.py` |
-| `crawler_estimator_learning` | Offline learning of delay models: datasets from randomized simulated timing, their analysis, training of the learned residual (Python) |
+| `scn_estimator_core` | Measurement manager, EKF, estimator pipeline, `GatewayObservationAdapter` (scn_msgs observations -> raw samples); ROS independent, unit tests |
+| `scn_estimator_plugins` | BPE blocks `StateEstimatorBlock`, `EstimatorPathBlock`, `EstimatorTfBlock` (estimated odometry -> `tf2_msgs/TFMessage` for a `RosOutputBlock` on `/tf`), `MotorStatusWindowInputBlock` |
+| `scn_estimator_msgs` | `MotorStatusWindow` (blackboard value of a motor input: `scn_msgs/CrawlerMotor` window), `SlipEstimate`, `EstimatorDiagnostics` |
+| `scn_estimator_bringup` | `config/estimator.yaml` (blocks, topics, parameters), delay PDFs, timing and learned delay models |
+| `scn_estimator_evaluation` | Evaluation against the simulator truth: `crawler_estimator_replay`, `evaluate_offline.py`, `config/evaluation.yaml`, `slip_evaluation.py`, `make_delay_pdf.py`, `calibrate_timing_model.py`; offline estimate of a rosbag: `crawler_estimator_bag`, `estimate_bag.py` |
+| `scn_estimator_learning` | Offline learning of delay models: datasets from randomized simulated timing, their analysis, training of the learned residual (Python) |
 
 ## Build
 
 This repository is the `src` folder of a colcon workspace. It needs BlockPluginEngine and
-`crawler_msgs` built and sourced first (the evaluation also `crawler_sim_core` from `crawler_simulator`); the paths below assume
+`scn_msgs` built and sourced first (the evaluation also `scn_sim_core` from `crawler_simulator`); the paths below assume
 the three workspaces side by side and are run from the workspace root.
 
 ```bash
@@ -124,25 +124,25 @@ source ../BlockPluginEngine/install/setup.bash
 source ../crawler_simulator/install/setup.bash
 colcon build --symlink-install
 source install/setup.bash
-colcon test --packages-select crawler_estimator_core && colcon test-result --verbose
+colcon test --packages-select scn_estimator_core && colcon test-result --verbose
 ```
 
 ## Usage
 
 ```bash
 ros2 run block_plugin_engine block_plugin_engine --ros-args \
-  -p config_file:=$(ros2 pkg prefix crawler_estimator_bringup)/share/crawler_estimator_bringup/config/estimator.yaml \
+  -p config_file:=$(ros2 pkg prefix scn_estimator_bringup)/share/scn_estimator_bringup/config/estimator.yaml \
   -p autostart:=true -p use_sim_time:=true
 ```
 
 | | Topics |
 |---|---|
-| In | `crawler_msgs` observations, the same on the robot (`crawler_tcp_interface`) and in simulation: `/crawler/imu/gyro_raw`, `/crawler/imu/accel_raw`, `/crawler/motor1/raw`, `/crawler/motor2/raw`, `/crawler/inclinometer/angles_raw`, `/crawler/inclinometer/accel_raw` |
+| In | `scn_msgs` observations, the same on the robot (`crawler_tcp_interface`) and in simulation: `/crawler/imu/gyro_raw`, `/crawler/imu/accel_raw`, `/crawler/motor1/raw`, `/crawler/motor2/raw`, `/crawler/inclinometer/angles_raw`, `/crawler/inclinometer/accel_raw` |
 | Out | `/estimator/odom`, `/estimator/path`, `/estimator/diagnostics` (slip estimate, detector channels, measurement statistics, IMU accelerometer bias; timing: too old / repeated measurements, delay model predictions on the lattice / encoder clock, hypotheses per PDF, delay probability beyond the lag, time offsets, update time mean / max) |
 
 Relative files of the state estimator block (delay PDFs, timing model) are found in its
 `config_directory` (a path or `package://NAME/path`; `estimator.yaml`:
-`package://crawler_estimator_bringup/config`).
+`package://scn_estimator_bringup/config`).
 
 Parameters (sensor mounting, motor signs, noise, inclinometer source, ...) are in
 `estimator.yaml` with comments.
@@ -152,11 +152,11 @@ The standard carries only the gateway time in whole milliseconds and no gateway 
 combined motor status from the two motor topics (`motor1_side`, default `right`): the reported
 track is fresh, the other repeats its last report; both tracks of one gateway frame (same time,
 consecutive) make one status. Delay models calibrated or trained on the raw gateway sequence may
-need regenerating with the crawler_msgs replay.
+need regenerating with the scn_msgs replay.
 
 ## Offline estimate of a rosbag
 
-`estimate_bag.py` runs the estimator on recorded crawler_msgs observations (a bag of the robot's
+`estimate_bag.py` runs the estimator on recorded scn_msgs observations (a bag of the robot's
 receiver, or of `crawler_sim_node`) without ROS running, as fast as the bag can be read and
 repeatable: `crawler_estimator_bag` passes the messages to the pipeline as the BPE block gets them
 (record time as the arrival time, collected per block period, one update per period), on the
@@ -165,9 +165,9 @@ world pose, slip, contact context); for all bags a figure of the paths (hull pla
 2 sigma at the end).
 
 ```bash
-ros2 run crawler_estimator_evaluation estimate_bag.py rosbags/my_run --out my_run_estimate
-ros2 run crawler_estimator_evaluation estimate_bag.py run1 run2 run3 --out runs          # one figure
-ros2 run crawler_estimator_evaluation estimate_bag.py run1 --config variant.yaml --override "{context: {mass: 18.0}}"
+ros2 run scn_estimator_evaluation estimate_bag.py rosbags/my_run --out my_run_estimate
+ros2 run scn_estimator_evaluation estimate_bag.py run1 run2 run3 --out runs          # one figure
+ros2 run scn_estimator_evaluation estimate_bag.py run1 --config variant.yaml --override "{context: {mass: 18.0}}"
 crawler_estimator_bag --config estimator.yaml --bag run1 --out run1.csv
 ```
 
@@ -175,24 +175,24 @@ crawler_estimator_bag --config estimator.yaml --bag run1 --out run1.csv
 (as in crawler_ws `config/estimator_tcp_interface.yaml`):
 
 ```bash
-ros2 run crawler_estimator_evaluation estimate_bag.py rosbags/my_run --out my_run_estimate \
+ros2 run scn_estimator_evaluation estimate_bag.py rosbags/my_run --out my_run_estimate \
   --override "{context: {force_per_current: 11.5}, specific_force: {filter_tau: 0.0}}"
 ```
 
 A bag whose metadata the installed rosbag2 cannot read (recorded with a newer ROS 2) is read from
-its storage file directly. Messages recorded with other crawler_msgs definitions (before the
-crawler_msgs refactor) do not decode; they are counted per topic.
+its storage file directly. Messages recorded with other scn_msgs definitions (before the
+scn_msgs refactor) do not decode; they are counted per topic.
 
 ## Offline evaluation
 
-`evaluate_offline.py` simulates every case of `crawler_estimator_evaluation/config/evaluation.yaml`
+`evaluate_offline.py` simulates every case of `scn_estimator_evaluation/config/evaluation.yaml`
 with `crawler_sim_cli` for each seed, replays the observable CSV files through the same estimator
 pipeline as the BPE block (`crawler_estimator_replay`, no ROS, truth not read unless the slip
-oracle is on). The replay first turns the CSV into the crawler_msgs observations the estimator
+oracle is on). The replay first turns the CSV into the scn_msgs observations the estimator
 gets on the robot (as `crawler_sim_node` publishes them); the CSV's gateway sequence only joins
 them with the truth. `--gateway-raw` replays the raw gateway output instead (the former behaviour).
 The estimator files are found in `estimator_config_dir` of `evaluation.yaml`
-(`package://crawler_estimator_bringup/config`). It compares
+(`package://scn_estimator_bringup/config`). It compares
 the estimate with the simulator's ground truth on a fixed time grid: position / yaw / speed /
 yaw-rate errors (overall, in and outside slip intervals), NEES statistics, and the slip of the run.
 The latest estimate before a grid time is predicted to it with the process model
@@ -202,11 +202,11 @@ An `estimator_overrides` entry of `evaluation.yaml` can be merged into it with `
 e.g. `robot_sensor_filters` (the robot's motor and sensor filters).
 
 ```bash
-ros2 run crawler_estimator_evaluation evaluate_offline.py                      # all cases and seeds
-ros2 run crawler_estimator_evaluation evaluate_offline.py --cases C,D --seeds 1
-ros2 run crawler_estimator_evaluation evaluate_offline.py --estimator-config variant.yaml --out eval_variant
-ros2 run crawler_estimator_evaluation evaluate_offline.py --slip-estimator off,config,labels,velocity
-ros2 run crawler_estimator_evaluation evaluate_offline.py --slip-estimator off,filter --timing gateway,known
+ros2 run scn_estimator_evaluation evaluate_offline.py                      # all cases and seeds
+ros2 run scn_estimator_evaluation evaluate_offline.py --cases C,D --seeds 1
+ros2 run scn_estimator_evaluation evaluate_offline.py --estimator-config variant.yaml --out eval_variant
+ros2 run scn_estimator_evaluation evaluate_offline.py --slip-estimator off,config,labels,velocity
+ros2 run scn_estimator_evaluation evaluate_offline.py --slip-estimator off,filter --timing gateway,known
 ```
 
 `--slip-estimator` chooses the slip estimator of the filter: `config` (the detector of

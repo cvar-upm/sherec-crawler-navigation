@@ -15,11 +15,11 @@ the current system.
 | --- | --- | --- |
 | Interfaces | `scn_msgs` | Santiago Tapia-Fernández; Julián Camilo Giraldo Castro; Guanliang Li |
 | Mission and coverage planning | `scn_planning` | Santiago Tapia-Fernández; Pedro Espinosa Angulo |
-| FSM motion control and odometry | `crawler_motion_controller`, `crawler_odometry` | Santiago Tapia-Fernández; Pedro Espinosa Angulo; Irene Fernández Albares |
-| MPC motion control | `crawler_mpc_controller`, `crawler_mpc_controller_plugins` | Guanliang Li |
-| State estimation | `crawler_estimator_bringup`, `crawler_estimator_core`, `crawler_estimator_evaluation`, `crawler_estimator_learning`, `crawler_estimator_msgs`, `crawler_estimator_plugins` | Guanliang Li |
-| Visual localization | `hkkn_aruco_detection`, `hkkn_aruco_plugins` | Iván Clemente Alvarez del Río; Julián Camilo Giraldo Castro |
-| Simulation | `crawler_rviz_plugins`, `crawler_sim_core`, `crawler_sim_msgs`, `crawler_sim_ros` | Guanliang Li |
+| FSM motion control and odometry | `scn_motion_controller`, `scn_odometry` | Santiago Tapia-Fernández; Pedro Espinosa Angulo; Irene Fernández Albares |
+| MPC motion control | `scn_mpc_controller`, `scn_mpc_controller_plugins` | Guanliang Li |
+| State estimation | `scn_estimator_bringup`, `scn_estimator_core`, `scn_estimator_evaluation`, `scn_estimator_learning`, `scn_estimator_msgs`, `scn_estimator_plugins` | Guanliang Li |
+| Visual localization | `scn_aruco_detection`, `scn_aruco_plugins` | Iván Clemente Alvarez del Río; Julián Camilo Giraldo Castro |
+| Simulation | `scn_rviz_plugins`, `scn_sim_core`, `scn_sim_msgs`, `scn_sim_ros` | Guanliang Li |
 
 ## Contributions and development history
 

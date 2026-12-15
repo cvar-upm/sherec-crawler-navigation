@@ -14,9 +14,9 @@ Date: 2026-10-25. The slip results at the end of M8, the reference for the delay
 | blockpluginengine | 9996839 |
 
 ```bash
-ros2 run crawler_estimator_evaluation evaluate_offline.py --seeds 1,2,3,4,5,6,7,8,9,10 --no-plots \
+ros2 run scn_estimator_evaluation evaluate_offline.py --seeds 1,2,3,4,5,6,7,8,9,10 --no-plots \
   --slip-estimator off,detector,filter,labels --timing gateway,known,learned --out eval_m9_baseline
-ros2 run crawler_estimator_evaluation evaluate_offline.py --seeds 1,2,3,4,5,6,7,8,9,10 --no-plots \
+ros2 run scn_estimator_evaluation evaluate_offline.py --seeds 1,2,3,4,5,6,7,8,9,10 --no-plots \
   --slip-estimator velocity --timing learned --out eval_m9_baseline_velocity
 ```
 

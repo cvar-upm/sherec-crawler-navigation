@@ -1,0 +1,82 @@
+# SPDX-FileCopyrightText: 2026 Universidad Politécnica de Madrid (UPM) - CVAR-UPM
+# SPDX-License-Identifier: BSD-3-Clause
+
+scheduler:
+  realtime:
+    enabled: false
+
+  timing:
+    spin_before_deadline: 500us
+
+blocks:
+  - name: img_in
+    type: scn_aruco_plugins/VideoCaptureBlock
+    execution:
+      policy: timer
+      period: 10ms
+    config:
+      source: "2" # Camera ID or file path or URI for RTSP
+      api_id: 0
+      start_frame: 0
+      fps: 60
+      cam:
+        width: 1280
+        height: 720
+        focus: -1
+        expo: -1
+        expo_on: 0.75
+        expo_off: 0.25
+      show: false
+      recording: false
+      blackboard:
+        out_img: "image"
+
+  - name: aurco_detector
+    type: scn_aruco_plugins/ArucoDetectionBlock
+    execution:
+      policy: timer
+      period: 10ms
+    config:
+      marker_size: 0.204 # 0.12 # Measure in meters
+      #marker_size: 0.12 # Measure in meters
+      source: "0" # Camera ID or file path or URI for RTSP
+      api_id: 0
+      start_frame: 0
+      fps: 60
+      cam:
+        width: 1280
+        height: 720
+        focus: -1
+        expo: -1
+        expo_on: 0.75
+        expo_off: 0.25
+      show: true
+      recording: false
+      dict_name: "4x4_50"
+      #calib_file: "pc_calib.yaml"
+      calib_file: logi_calib.yaml
+      blackboard:
+        in_img: "image" # empty string means that it's going to read from device/file
+        out_pose: "aruco_pose"
+
+  - name: out_pose
+    type: bpe_ros_boundary_plugins/RosOutputBlock
+    execution:
+      policy: timer
+      period: 10ms
+    config:
+      topic: /aruco/pose
+      ros_type: geometry_msgs/msg/PoseWithCovarianceStamped
+      blackboard_input: aruco_pose
+      qos_depth: 10
+  
+  - name: out_img
+    type: bpe_ros_boundary_plugins/RosOutputBlock
+    execution:
+      policy: timer
+      period: 10ms
+    config:
+      topic: /camera/img
+      ros_type: sensor_msgs/msg/Image
+      blackboard_input: image
+      qos_depth: 10

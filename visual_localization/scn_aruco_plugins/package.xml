@@ -1,0 +1,34 @@
+<?xml version="1.0"?>
+<!-- SPDX-FileCopyrightText: 2026 Universidad Politécnica de Madrid (UPM) - CVAR-UPM -->
+<!-- SPDX-License-Identifier: BSD-3-Clause -->
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
+  <name>scn_aruco_plugins</name>
+  <version>0.0.0</version>
+  <description>TODO: Package description</description>
+  <maintainer email="gi.cvar@upm.es">CVAR-UPM</maintainer>
+  <maintainer email="cvar.upm3@gmail.com">CVAR-UPM (Development Team)</maintainer>
+  <maintainer email="santiago.tapia@upm.es">Santiago Tapia-Fernández</maintainer>
+  <license>BSD-3-Clause</license>
+  <author email="ivan.alvarez@alumnos.upm.es">Iván Clemente Alvarez del Río</author>
+  <author email="julian.gcastro@alumnos.upm.es">Julián Camilo Giraldo Castro</author>
+
+  <buildtool_depend>ament_cmake_ros</buildtool_depend>
+
+  <depend>rclcpp</depend>
+  <depend>tf2</depend>
+  <depend>tf2_geometry_msgs</depend>
+  <depend>cv_bridge</depend>
+  <depend>sensor_msgs</depend>
+  <depend>geometry_msgs</depend>
+  <depend>scn_aruco_detection</depend>
+  <depend>block_plugin_engine</depend>
+  <depend>pluginlib</depend>
+
+  <test_depend>ament_lint_auto</test_depend>
+  <test_depend>ament_lint_common</test_depend>
+
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>

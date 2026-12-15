@@ -14,14 +14,14 @@ Date: 2026-10-22. The slip estimation parameters are frozen from here on; later 
 | blockpluginengine | 9996839 |
 
 ```bash
-ros2 run crawler_estimator_evaluation evaluate_offline.py \
+ros2 run scn_estimator_evaluation evaluate_offline.py \
   --cases C,D,E,F,G,H,I,K --seeds 1,2,3 \
   --slip-estimator off,detector,filter,velocity --out eval_slip_baseline
 ```
 
 These numbers hold each estimate unchanged until the next one (`metrics.estimate_hold: hold`) and do not model the sensor filters (`--estimator-override none`), the evaluator's behaviour at the time; the defaults are now `propagate` and `simulator_sensor_filters`, which give other values.
 
-Cases (`crawler_estimator_evaluation/config/evaluation.yaml`): C/D one-sided slip while turning, E/F no slip, G one-sided slip driving straight, H/K both tracks spinning, I sliding while parked. C/E ideal timing, the others CAN timing. Values are means over the 3 seeds.
+Cases (`scn_estimator_evaluation/config/evaluation.yaml`): C/D one-sided slip while turning, E/F no slip, G one-sided slip driving straight, H/K both tracks spinning, I sliding while parked. C/E ideal timing, the others CAN timing. Values are means over the 3 seeds.
 
 ## Results
 

@@ -6,7 +6,7 @@ This ROS2 workspace is for the detection of the ArUco and everything needed to d
 
 ## Authors and development history
 
-Both `hkkn_aruco_detection` and `hkkn_aruco_plugins` share the following authors:
+Both `scn_aruco_detection` and `scn_aruco_plugins` share the following authors:
 
 - **Iván Clemente Alvarez del Río** — author of the original Python implementation,
   which served as the basis for the subsequent development.
@@ -19,7 +19,7 @@ BSD 3-Clause License. See the `LICENSE` file in each package.
 ## ROS2 packages
 The following are a descriptions and contents of the packages:
 
-### `hkkn_aruco_detection`
+### `scn_aruco_detection`
 
 #### `calibrate` executable
 This executable is in charge for calibration of a camera online or offline.
@@ -47,7 +47,7 @@ With those values you can configure the values of the following arguments: `cb_s
 So, for calibrating using a default camera and viewing the process should be the following command:
 ```bash
 # NOTE: Remember to source the ROS2 workspace
-ros2 run hkkn_aruco_detection calibrate --cb_size=0.02 --cb_cols=6 --cb_rows=4 --cb_draw --show
+ros2 run scn_aruco_detection calibrate --cb_size=0.02 --cb_cols=6 --cb_rows=4 --cb_draw --show
 # There are some controls displayed
 # You should show an output when detecting the chessboard
 
@@ -73,7 +73,7 @@ There are multiples video formats accept by OpenCV.
 So, the following command should be:
 ```bash
 # NOTE: Remember to source the ROS2 workspace
-ros2 run hkkn_aruco_detection calibrate --cb_size=0.02 --cb_cols=6 --cb_rows=4 --file=recordings/chessboard.mp4 --auto
+ros2 run scn_aruco_detection calibrate --cb_size=0.02 --cb_cols=6 --cb_rows=4 --file=recordings/chessboard.mp4 --auto
 # Recommended to add: --delay=0 --fps=0
 
 ## NOTE: The other arguments can be used together

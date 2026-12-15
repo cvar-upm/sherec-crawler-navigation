@@ -5,8 +5,8 @@
 
 Model predictive motion control for SHEREC Crawler Navigation (SCN).
 
-- `crawler_mpc_controller`: model predictive controller.
-- `crawler_mpc_controller_plugins`: integration with the Block Plugin Engine
+- `scn_mpc_controller`: model predictive controller.
+- `scn_mpc_controller_plugins`: integration with the Block Plugin Engine
   (BPE) and ROS message adapters.
 
 ## Authorship and license
@@ -14,5 +14,5 @@ Model predictive motion control for SHEREC Crawler Navigation (SCN).
 **Author:** Guanliang Li (both packages).
 
 The packages are distributed under the BSD 3-Clause License; see
-[crawler_mpc_controller/LICENSE](crawler_mpc_controller/LICENSE) and
-[crawler_mpc_controller_plugins/LICENSE](crawler_mpc_controller_plugins/LICENSE).
+[scn_mpc_controller/LICENSE](scn_mpc_controller/LICENSE) and
+[scn_mpc_controller_plugins/LICENSE](scn_mpc_controller_plugins/LICENSE).

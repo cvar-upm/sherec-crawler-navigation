@@ -1,0 +1,40 @@
+<!-- SPDX-FileCopyrightText: 2026 Universidad Politécnica de Madrid (UPM) - CVAR-UPM -->
+<!-- SPDX-License-Identifier: BSD-3-Clause -->
+
+<!-- Crawler simulator with rviz.
+     ros2 launch scn_sim_ros sim.launch.xml scenario:=wall_slide view:=world
+       config    base configuration (file in scn_sim_core/config or absolute path)
+       scenario  overlay from scn_sim_core/config/scenarios (name or path), "none" = none
+       view      world: true 3D view (gravity down) | hull: plate as ground, 2D Goal Pose works
+       rtf       real-time factor
+       seed      random seed, -1 = from config
+       start_after  command profile stands still until the first Odometry on this topic
+                    ("none" = start immediately) -->
+<launch>
+  <arg name="config" default="controller_test.yaml"/>
+  <arg name="scenario" default="floor_ideal"/>
+  <arg name="view" default="hull"/>
+  <arg name="rviz" default="true"/>
+  <arg name="rtf" default="1.0"/>
+  <arg name="seed" default="-1"/>
+  <arg name="start_after" default="none"/>
+
+  <node pkg="scn_sim_ros" exec="crawler_sim_node" name="crawler_sim" output="screen">
+    <param name="config_files" value="[$(var config)]"/>
+    <param name="scenario" value="$(var scenario)"/>
+    <param name="real_time_factor" value="$(var rtf)"/>
+    <param name="seed" value="$(var seed)"/>
+    <param name="start_after_topic" value="$(var start_after)"/>
+  </node>
+
+  <node pkg="robot_state_publisher" exec="robot_state_publisher" output="log">
+    <param name="robot_description"
+           value="$(command 'xacro $(find-pkg-share scn_sim_ros)/urdf/crawler.urdf.xacro')"/>
+    <param name="use_sim_time" value="true"/>
+  </node>
+
+  <node if="$(var rviz)" pkg="rviz2" exec="rviz2" output="log"
+        args="-d $(find-pkg-share scn_sim_ros)/rviz/crawler_$(var view).rviz">
+    <param name="use_sim_time" value="true"/>
+  </node>
+</launch>

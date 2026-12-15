@@ -13,7 +13,7 @@ ROS 2 Humble, C++17. The core is ROS independent.
 
 **Author:** Guanliang Li.
 
-The software is distributed under the BSD 3-Clause License (see [LICENSE](crawler_sim_core/LICENSE)).
+The software is distributed under the BSD 3-Clause License (see [LICENSE](scn_sim_core/LICENSE)).
 
 ## Features
 
@@ -37,10 +37,10 @@ The software is distributed under the BSD 3-Clause License (see [LICENSE](crawle
 
 | Package                | Content                                                                      |
 | ---------------------- | ---------------------------------------------------------------------------- |
-| `crawler_sim_core`     | Simulation library, `crawler_sim_cli` (offline, CSV output), config, tests   |
-| `crawler_sim_msgs`     | Truth and status messages; control services (observations use `scn_msgs`)    |
-| `crawler_sim_ros`      | `crawler_sim_node`, `crawler_goal_follower`, launch file, URDF, rviz configs |
-| `crawler_rviz_plugins` | rviz panel: pause / step / reset / teleport, plate angle, friction, adhesion |
+| `scn_sim_core`     | Simulation library, `crawler_sim_cli` (offline, CSV output), config, tests   |
+| `scn_sim_msgs`     | Truth and status messages; control services (observations use `scn_msgs`)    |
+| `scn_sim_ros`      | `crawler_sim_node`, `crawler_goal_follower`, launch file, URDF, rviz configs |
+| `scn_rviz_plugins` | rviz panel: pause / step / reset / teleport, plate angle, friction, adhesion |
 
 ## Build
 
@@ -51,7 +51,7 @@ cd crawler_simulator            # workspace root
 source /opt/ros/humble/setup.bash
 colcon build --symlink-install
 source install/setup.bash
-colcon test --packages-select crawler_sim_core && colcon test-result --verbose
+colcon test --packages-select scn_sim_core && colcon test-result --verbose
 ```
 
 ## Usage
@@ -59,12 +59,12 @@ colcon test --packages-select crawler_sim_core && colcon test-result --verbose
 ### ROS (real time, rviz)
 
 ```bash
-ros2 launch crawler_sim_ros sim.launch.xml
+ros2 launch scn_sim_ros sim.launch.xml
 ```
 
 | Argument      | Default           | Meaning                                                                                 |
 | ------------- | ----------------- | --------------------------------------------------------------------------------------- |
-| `config`      | `default.yaml`    | base configuration (name in `crawler_sim_core/config` or path)                          |
+| `config`      | `default.yaml`    | base configuration (name in `scn_sim_core/config` or path)                          |
 | `scenario`    | `none`            | overlay from `config/scenarios` (name or path)                                          |
 | `view`        | `world`           | `world`: gravity down; `hull`: plate as ground, "2D Goal Pose" drives the robot         |
 | `rviz`        | `true`            | start rviz                                                                              |
@@ -103,7 +103,7 @@ gateway output with its sequence, 0.1 ms stamps and TPDO flags is only in the `o
 `crawler_sim_cli`, for the truth analysis.
 
 `cmd_vel` takes the robot's command path (`cmd_vel_interface: gateway`, default): the twist goes through
-`crawler_tcp_interface`'s `CrawlerSenderBlock` conversion (`crawler_sim_ros/gateway_command.hpp`):
+`crawler_tcp_interface`'s `CrawlerSenderBlock` conversion (`scn_sim_ros/gateway_command.hpp`):
 v1 = v + w B/2 (motor 1, right), v2 = v - w B/2 (motor 2, mirrored), rpm1 = v1 60 / m, rpm2 = -v2 60 / m,
 clamped to +-max_rpm and truncated to whole rpm; the drivers turn the rpm back into track speeds. As the
 sender, it is sent every `sender_period` and holds the last twist (no command timeout). Parameters:
@@ -129,5 +129,5 @@ output directory. Later `-c` files override earlier ones.
 | `wall_slide`  | adhesion drop on a vertical wall, robot slides down while parked |
 | `wet_patch`   | single-track slip on a low-friction strip while turning          |
 
-New scenarios are yaml files in `crawler_sim_core/config/scenarios` that override parts of
+New scenarios are yaml files in `scn_sim_core/config/scenarios` that override parts of
 `default.yaml`; the comments in `default.yaml` document every parameter.

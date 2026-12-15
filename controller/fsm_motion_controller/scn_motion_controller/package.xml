@@ -1,0 +1,23 @@
+<?xml version="1.0"?>
+<!-- SPDX-FileCopyrightText: 2026 Universidad Politécnica de Madrid (UPM) - CVAR-UPM -->
+<!-- SPDX-License-Identifier: BSD-3-Clause -->
+<package format="3">
+  <name>scn_motion_controller</name>
+  <version>0.1.0</version>
+  <description>BPE crawler motion controller: guarded graph FSM and five motion modes.</description>
+  <maintainer email="gi.cvar@upm.es">CVAR-UPM</maintainer>
+  <maintainer email="cvar.upm3@gmail.com">CVAR-UPM (Development Team)</maintainer>
+  <maintainer email="santiago.tapia@upm.es">Santiago Tapia-Fernández</maintainer>
+  <license>BSD-3-Clause</license>
+  <author email="santiago.tapia@upm.es">Santiago Tapia-Fernández</author>
+  <author email="pedro.espinosa@upm.es">Pedro Espinosa Angulo</author>
+  <author email="irene.falbares@alumnos.upm.es">Irene Fernández Albares</author>
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <depend>block_plugin_engine</depend>
+  <depend>pluginlib</depend>
+  <depend>geometry_msgs</depend>
+  <depend>nav_msgs</depend>
+  <depend>std_msgs</depend>
+  <depend>scn_msgs</depend>
+  <export><build_type>ament_cmake</build_type></export>
+</package>
