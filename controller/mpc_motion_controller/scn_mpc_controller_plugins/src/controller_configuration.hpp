@@ -16,7 +16,7 @@ struct MpcControllerConfiguration
     std::string mission_input;
     std::string odometry_input;
     std::string command_output;
-    std::string cutting_output;
+    std::string tool_state_output;
 
     double max_odometry_age{0.25};
 

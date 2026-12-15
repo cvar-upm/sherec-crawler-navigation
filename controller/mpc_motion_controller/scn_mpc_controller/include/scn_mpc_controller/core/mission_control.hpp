@@ -37,7 +37,7 @@ struct MissionControlResult
 {
     Input command{};
 
-    bool cutting_requested{false};
+    std::uint8_t tool_state{0};
 
     bool qp_attempted{false};
     bool qp_converged{false};

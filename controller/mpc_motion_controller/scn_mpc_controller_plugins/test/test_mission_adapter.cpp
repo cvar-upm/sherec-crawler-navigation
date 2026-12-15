@@ -60,7 +60,7 @@ TEST(MissionAdapter, ConvertsOdometryInput)
     EXPECT_DOUBLE_EQ(input.angular_velocity, -0.03);
 }
 
-TEST(MissionAdapter, ConvertsMissionModes)
+TEST(MissionAdapter, ConvertsMissionTargets)
 {
     using CrawlerTarget =
         scn_msgs::msg::CrawlerTarget;
@@ -70,16 +70,15 @@ TEST(MissionAdapter, ConvertsMissionModes)
 
     mission.targets[0].pose.position.x = 1.0;
     mission.targets[0].pose.orientation.w = 1.0;
-    mission.targets[0].mode =
-        CrawlerTarget::REACH |
-        CrawlerTarget::PASS;
+    mission.targets[0].maneuver = CrawlerTarget::PASS;
+    mission.targets[0].backward = false;
+    mission.targets[0].tool_state = CrawlerTarget::CLEANING;
 
     mission.targets[1].pose.position.x = 2.0;
     mission.targets[1].pose.orientation.w = 1.0;
-    mission.targets[1].mode =
-        CrawlerTarget::REACH |
-        CrawlerTarget::BACKWARD |
-        CrawlerTarget::CUTTING;
+    mission.targets[1].maneuver = 0;
+    mission.targets[1].backward = true;
+    mission.targets[1].tool_state = CrawlerTarget::CUTTING | CrawlerTarget::CLEANING;
 
     const auto targets =
         adapter::missionFromMessage(mission);
@@ -94,7 +93,7 @@ TEST(MissionAdapter, ConvertsMissionModes)
         targets[0].direction_after_target,
         core::TravelDirection::Forward);
 
-    EXPECT_FALSE(targets[0].cutting_after_target);
+    EXPECT_EQ(targets[0].tool_state_after_target, CrawlerTarget::CLEANING);
 
     EXPECT_EQ(
         targets[1].arrival_behavior,
@@ -104,7 +103,29 @@ TEST(MissionAdapter, ConvertsMissionModes)
         targets[1].direction_after_target,
         core::TravelDirection::Backward);
 
-    EXPECT_TRUE(targets[1].cutting_after_target);
+    EXPECT_EQ(targets[1].tool_state_after_target, CrawlerTarget::CUTTING | CrawlerTarget::CLEANING);
+}
+
+TEST(MissionAdapter, PreservesToolStateBits)
+{
+    scn_msgs::msg::CrawlerMission mission;
+    mission.targets.resize(1);
+    mission.targets[0].pose.orientation.w = 1.0;
+    mission.targets[0].tool_state = 0xa5;
+
+    const auto targets = adapter::missionFromMessage(mission);
+    ASSERT_EQ(targets.size(), 1U);
+    EXPECT_EQ(targets[0].tool_state_after_target, 0xa5U);
+}
+
+TEST(MissionAdapter, RejectsUnknownManeuver)
+{
+    scn_msgs::msg::CrawlerMission mission;
+    mission.targets.resize(1);
+    mission.targets[0].pose.orientation.w = 1.0;
+    mission.targets[0].maneuver = 0x80;
+
+    EXPECT_THROW(adapter::missionFromMessage(mission), std::invalid_argument);
 }
 
 TEST(MissionAdapter, RejectsEmptyMission)

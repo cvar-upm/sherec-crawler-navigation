@@ -143,7 +143,7 @@ TEST(
         result.command.angular_velocity,
         0.0);
 
-    EXPECT_FALSE(result.cutting_requested);
+    EXPECT_EQ(result.tool_state, 0U);
     EXPECT_FALSE(result.qp_attempted);
     EXPECT_FALSE(result.qp_converged);
 }
@@ -155,7 +155,7 @@ TEST(
     mpc::MissionSegment segment =
         makeVerticalSegment();
 
-    segment.cutting = true;
+    segment.tool_state = 3;
 
     mpc::State current_state;
     current_state.yaw = 0.0;
@@ -193,7 +193,7 @@ TEST(
         result.command.angular_velocity,
         0.0);
 
-    EXPECT_TRUE(result.cutting_requested);
+    EXPECT_EQ(result.tool_state, 3U);
     EXPECT_FALSE(result.qp_attempted);
 }
 
@@ -414,7 +414,7 @@ TEST(
 
 TEST(
     MissionControl,
-    EmergencyProducesZeroCommandAndDisablesCutting)
+    EmergencyProducesZeroCommandAndDisablesToolState)
 {
     const mpc::MissionControlParameters parameters =
         makeControlParameters();
@@ -422,7 +422,7 @@ TEST(
     mpc::MissionSegment segment =
         makeHorizontalSegment();
 
-    segment.cutting = true;
+    segment.tool_state = 3;
 
     const mpc::State current_state;
 
@@ -455,7 +455,7 @@ TEST(
         result.command.angular_velocity,
         0.0);
 
-    EXPECT_FALSE(result.cutting_requested);
+    EXPECT_EQ(result.tool_state, 0U);
     EXPECT_FALSE(result.qp_attempted);
 }
 
@@ -474,7 +474,7 @@ TEST(
     mpc::MissionSegment segment =
         makeHorizontalSegment();
 
-    segment.cutting = true;
+    segment.tool_state = 3;
 
     // Give the controller a real tracking error.
     // Therefore, the zero correction is not already optimal.
@@ -510,8 +510,7 @@ TEST(
         execution.previous_mpc_decision.size(),
         0);
 
-    ASSERT_TRUE(
-        mpc::isCuttingRequested(execution));
+    ASSERT_EQ(mpc::activeToolState(execution), 3U);
 
     const mpc::MissionControlResult result =
         mpc::stepMissionControl(
@@ -545,11 +544,10 @@ TEST(
         result.command.angular_velocity,
         0.0);
 
-    // Cutting must be disabled in Emergency.
-    EXPECT_FALSE(result.cutting_requested);
+    // Tools must be disabled in Emergency.
+    EXPECT_EQ(result.tool_state, 0U);
 
-    EXPECT_FALSE(
-        mpc::isCuttingRequested(execution));
+    EXPECT_EQ(mpc::activeToolState(execution), 0U);
 
     // The old MPC solution must not survive the failure.
     EXPECT_EQ(
@@ -586,7 +584,7 @@ TEST(
         next_result.command.angular_velocity,
         0.0);
 
-    EXPECT_FALSE(next_result.cutting_requested);
+    EXPECT_EQ(next_result.tool_state, 0U);
 
     EXPECT_EQ(
         execution.previous_mpc_decision.size(),

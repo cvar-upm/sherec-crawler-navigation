@@ -65,7 +65,7 @@ MissionControlResult stepMissionControl(MissionExecutionState& execution, const 
     updateMissionExecution(execution, current_state, measured_linear_velocity, measured_angular_velocity, parameters.execution);
 
     MissionControlResult result;
-    result.cutting_requested = isCuttingRequested(execution);
+    result.tool_state = activeToolState(execution);
 
     // Idle, Completed and Emergency all produce a safe zero command.
     if (execution.status != MissionExecutionStatus::Running) {
@@ -113,7 +113,7 @@ MissionControlResult stepMissionControl(MissionExecutionState& execution, const 
         requestMissionEmergency(execution);
 
         result.command = Input{};
-        result.cutting_requested = false;
+        result.tool_state = 0;
 
         return finishStep(execution, result);
     }

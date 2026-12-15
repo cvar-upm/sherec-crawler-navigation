@@ -104,7 +104,7 @@ std::vector<mpc::MissionSegment> makeTwoSegmentMission()
     first_segment.arrival_behavior =
         mpc::ArrivalBehavior::Stop;
 
-    first_segment.cutting = false;
+    first_segment.tool_state = 0;
 
     mpc::MissionSegment second_segment;
 
@@ -120,7 +120,7 @@ std::vector<mpc::MissionSegment> makeTwoSegmentMission()
     second_segment.arrival_behavior =
         mpc::ArrivalBehavior::Stop;
 
-    second_segment.cutting = true;
+    second_segment.tool_state = 3;
 
     return {
         first_segment,
@@ -129,7 +129,7 @@ std::vector<mpc::MissionSegment> makeTwoSegmentMission()
 }
 
 std::vector<mpc::MissionSegment>
-makePassBackwardCuttingMission()
+makePassBackwardToolStateMission()
 {
     mpc::State initial_pose;
 
@@ -138,7 +138,7 @@ makePassBackwardCuttingMission()
     initial_pose.yaw = 0.0;
 
     // Reach this target without stopping.
-    // After crossing it, cutting becomes active.
+    // After crossing it, tools become active.
     mpc::MissionTarget pass_target;
 
     pass_target.pose.x = 0.3;
@@ -150,10 +150,10 @@ makePassBackwardCuttingMission()
     pass_target.direction_after_target =
         mpc::TravelDirection::Forward;
 
-    pass_target.cutting_after_target = true;
+    pass_target.tool_state_after_target = 3;
 
     // Stop here. After this target, drive backward
-    // and disable cutting.
+    // and disable tools.
     mpc::MissionTarget forward_stop_target;
 
     forward_stop_target.pose.x = 0.6;
@@ -165,10 +165,10 @@ makePassBackwardCuttingMission()
     forward_stop_target.direction_after_target =
         mpc::TravelDirection::Backward;
 
-    forward_stop_target.cutting_after_target = false;
+    forward_stop_target.tool_state_after_target = 0;
 
     // Reach this point by reversing.
-    // After stopping, travel forward and enable cutting.
+    // After stopping, travel forward and enable tools.
     mpc::MissionTarget backward_stop_target;
 
     backward_stop_target.pose.x = 0.3;
@@ -180,7 +180,7 @@ makePassBackwardCuttingMission()
     backward_stop_target.direction_after_target =
         mpc::TravelDirection::Forward;
 
-    backward_stop_target.cutting_after_target = true;
+    backward_stop_target.tool_state_after_target = 2;
 
     // Final target.
     mpc::MissionTarget final_target;
@@ -194,7 +194,7 @@ makePassBackwardCuttingMission()
     final_target.direction_after_target =
         mpc::TravelDirection::Forward;
 
-    final_target.cutting_after_target = false;
+    final_target.tool_state_after_target = 0;
 
     return mpc::buildMissionSegments(
         initial_pose,
@@ -244,7 +244,7 @@ TEST(
     bool observed_first_tracking = false;
     bool observed_rotation = false;
     bool observed_second_tracking = false;
-    bool observed_cutting = false;
+    bool observed_tool_state = false;
 
     for (std::size_t step = 0U;
          step < kMaximumSteps;
@@ -276,8 +276,7 @@ TEST(
                     mpc::MissionMotionMode::Tracking) {
                 observed_first_tracking = true;
 
-                EXPECT_FALSE(
-                    result.cutting_requested);
+                EXPECT_EQ(result.tool_state, 0U);
             }
 
             if (execution.active_segment_index == 1U &&
@@ -293,8 +292,8 @@ TEST(
             }
 
             if (execution.active_segment_index == 1U &&
-                result.cutting_requested) {
-                observed_cutting = true;
+                result.tool_state == 3U) {
+                observed_tool_state = true;
             }
         }
 
@@ -365,7 +364,7 @@ TEST(
     EXPECT_TRUE(observed_first_tracking);
     EXPECT_TRUE(observed_rotation);
     EXPECT_TRUE(observed_second_tracking);
-    EXPECT_TRUE(observed_cutting);
+    EXPECT_TRUE(observed_tool_state);
 
     EXPECT_EQ(
         execution.active_segment_index,
@@ -398,19 +397,18 @@ TEST(
         0.0,
         1.0e-8);
 
-    EXPECT_FALSE(
-        mpc::isCuttingRequested(execution));
+    EXPECT_EQ(mpc::activeToolState(execution), 0U);
 }
 
 TEST(
     MissionControlClosedLoop,
-    CompletesPassBackwardAndCuttingMission)
+    CompletesPassBackwardAndToolStateMission)
 {
     const mpc::MissionControlParameters parameters =
         makeControlParameters();
 
     const std::vector<mpc::MissionSegment> segments =
-        makePassBackwardCuttingMission();
+        makePassBackwardToolStateMission();
 
     ASSERT_EQ(segments.size(), 4U);
 
@@ -418,10 +416,10 @@ TEST(
         segments[0].arrival_behavior,
         mpc::ArrivalBehavior::Pass);
 
-    EXPECT_FALSE(segments[0].cutting);
-    EXPECT_TRUE(segments[1].cutting);
-    EXPECT_FALSE(segments[2].cutting);
-    EXPECT_TRUE(segments[3].cutting);
+    EXPECT_EQ(segments[0].tool_state, 0U);
+    EXPECT_EQ(segments[1].tool_state, 3U);
+    EXPECT_EQ(segments[2].tool_state, 0U);
+    EXPECT_EQ(segments[3].tool_state, 2U);
 
     EXPECT_EQ(
         segments[2].travel_direction,
@@ -443,11 +441,11 @@ TEST(
             parameters.execution.supervisor);
 
     bool observed_pass_while_moving = false;
-    bool observed_cutting_after_pass = false;
+    bool observed_tool_state_after_pass = false;
     bool observed_backward_command = false;
-    bool observed_cutting_disabled_during_backward = false;
+    bool observed_tool_state_disabled_during_backward = false;
     bool observed_rotation_after_backward = false;
-    bool observed_final_cutting = false;
+    bool observed_final_tool_state = false;
 
     for (std::size_t step = 0U;
          step < kMaximumSteps;
@@ -484,14 +482,14 @@ TEST(
                 execution.active_segment_index,
                 segments.size());
 
-            const bool expected_cutting =
+            const std::uint8_t expected_tool_state =
                 segments[
                     execution.active_segment_index]
-                    .cutting;
+                    .tool_state;
 
             EXPECT_EQ(
-                result.cutting_requested,
-                expected_cutting);
+                result.tool_state,
+                expected_tool_state);
 
             // Segment 0 is PASS. The transition to segment 1
             // must happen while the robot is still moving.
@@ -511,10 +509,10 @@ TEST(
                     0.0);
             }
 
-            // Cutting must be active on segment 1.
+            // Tools must be active on segment 1.
             if (execution.active_segment_index == 1U &&
-                result.cutting_requested) {
-                observed_cutting_after_pass = true;
+                result.tool_state == 3U) {
+                observed_tool_state_after_pass = true;
             }
 
             // Segment 2 is travelled backward.
@@ -530,8 +528,8 @@ TEST(
                     observed_backward_command = true;
                 }
 
-                if (!result.cutting_requested) {
-                    observed_cutting_disabled_during_backward =
+                if (!result.tool_state) {
+                    observed_tool_state_disabled_during_backward =
                         true;
                 }
             }
@@ -550,8 +548,8 @@ TEST(
             }
 
             if (execution.active_segment_index == 3U &&
-                result.cutting_requested) {
-                observed_final_cutting = true;
+                result.tool_state == 2U) {
+                observed_final_tool_state = true;
             }
         }
 
@@ -575,14 +573,14 @@ TEST(
         mpc::MissionExecutionStatus::Completed);
 
     EXPECT_TRUE(observed_pass_while_moving);
-    EXPECT_TRUE(observed_cutting_after_pass);
+    EXPECT_TRUE(observed_tool_state_after_pass);
     EXPECT_TRUE(observed_backward_command);
 
     EXPECT_TRUE(
-        observed_cutting_disabled_during_backward);
+        observed_tool_state_disabled_during_backward);
 
     EXPECT_TRUE(observed_rotation_after_backward);
-    EXPECT_TRUE(observed_final_cutting);
+    EXPECT_TRUE(observed_final_tool_state);
 
     EXPECT_EQ(
         execution.active_segment_index,
@@ -615,8 +613,7 @@ TEST(
         0.0,
         1.0e-8);
 
-    EXPECT_FALSE(
-        mpc::isCuttingRequested(execution));
+    EXPECT_EQ(mpc::activeToolState(execution), 0U);
 }
 
 TEST(
@@ -627,7 +624,7 @@ TEST(
         makeControlParameters();
 
     const std::vector<mpc::MissionSegment> segments =
-        makePassBackwardCuttingMission();
+        makePassBackwardToolStateMission();
 
     constexpr double kArrivalLateralTolerance = 0.025;
 
@@ -730,7 +727,7 @@ TEST(
         makeControlParameters();
 
     const std::vector<mpc::MissionSegment> segments =
-        makePassBackwardCuttingMission();
+        makePassBackwardToolStateMission();
 
     const double maximum_linear_step =
         parameters.acceleration_limits

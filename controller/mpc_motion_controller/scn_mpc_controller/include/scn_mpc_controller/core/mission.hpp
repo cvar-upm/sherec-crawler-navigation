@@ -3,6 +3,7 @@
 
 #pragma once
 
+#include <cstdint>
 #include <vector>
 
 #include "scn_mpc_controller/core/types.hpp"
@@ -29,7 +30,7 @@ struct MissionTarget
     ArrivalBehavior arrival_behavior{ArrivalBehavior::Stop};
 
     TravelDirection direction_after_target{TravelDirection::Forward};
-    bool cutting_after_target{false};
+    std::uint8_t tool_state_after_target{0};
 };
 
 struct MissionSegment
@@ -38,7 +39,7 @@ struct MissionSegment
     State goal{};
 
     TravelDirection travel_direction{TravelDirection::Forward};
-    bool cutting{false};
+    std::uint8_t tool_state{0};
 
     ArrivalBehavior arrival_behavior{ArrivalBehavior::Stop};
 };

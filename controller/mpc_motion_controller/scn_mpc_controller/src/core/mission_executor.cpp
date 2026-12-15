@@ -220,17 +220,17 @@ void requestMissionEmergency(MissionExecutionState& execution)
     execution.previous_mpc_decision.resize(0);
 }
 
-bool isCuttingRequested(const MissionExecutionState& execution) noexcept
+std::uint8_t activeToolState(const MissionExecutionState& execution) noexcept
 {
     if (execution.status != MissionExecutionStatus::Running) {
-        return false;
+        return 0;
     }
 
     if (execution.active_segment_index >= execution.segments.size()) {
-        return false;
+        return 0;
     }
 
-    return execution.segments[execution.active_segment_index].cutting;
+    return execution.segments[execution.active_segment_index].tool_state;
 }
 
 void resetMissionExecution(MissionExecutionState& execution)

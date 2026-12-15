@@ -62,8 +62,8 @@ void updateMissionExecution(MissionExecutionState& execution, const State& curre
 // Enter the emergency state and discard the MPC warm start.
 void requestMissionEmergency(MissionExecutionState& execution);
 
-// Return the cutting request associated with the active segment.
-bool isCuttingRequested(const MissionExecutionState& execution) noexcept;
+// Return the tool-state bitmask associated with the active segment (zero if inactive).
+std::uint8_t activeToolState(const MissionExecutionState& execution) noexcept;
 
 // Return the execution state to its empty idle condition.
 void resetMissionExecution(MissionExecutionState& state);

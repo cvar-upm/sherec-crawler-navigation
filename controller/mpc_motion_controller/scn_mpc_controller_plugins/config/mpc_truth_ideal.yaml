@@ -39,7 +39,7 @@ blocks:
       blackboard_input: crawler_mission
       blackboard_odometry_input: truth_odom
       blackboard_output: crawler/cmd_vel
-      blackboard_cutting_output: crawler/cutting
+      blackboard_tool_state_output: crawler/tool_state
 
       max_odom_age_s: 0.25
 
@@ -110,8 +110,8 @@ blocks:
       blackboard_input: crawler/cmd_vel
       qos_depth: 10
 
-  # Cutting output
-  - name: crawler_cutting_output
+  # Tool state output
+  - name: crawler_tool_state_output
     type: bpe_ros_boundary_plugins/RosOutputBlock
 
     execution:
@@ -119,7 +119,7 @@ blocks:
       period: 100ms
 
     config:
-      topic: /crawler/cutting
-      ros_type: std_msgs/msg/Bool
-      blackboard_input: crawler/cutting
+      topic: /crawler/tool_state
+      ros_type: std_msgs/msg/UInt8
+      blackboard_input: crawler/tool_state
       qos_depth: 10

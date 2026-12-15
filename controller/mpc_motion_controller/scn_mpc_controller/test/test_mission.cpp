@@ -24,7 +24,7 @@ TEST(Mission, EmptyTargetsProduceNoSegments)
     EXPECT_TRUE(segments.empty());
 }
 
-TEST(Mission, FirstSegmentStartsForwardWithoutCutting)
+TEST(Mission, FirstSegmentStartsForwardWithoutToolState)
 {
     mpc::State initial_pose;
     initial_pose.x = 0.0;
@@ -37,7 +37,7 @@ TEST(Mission, FirstSegmentStartsForwardWithoutCutting)
     target.direction_after_target =
         mpc::TravelDirection::Backward;
 
-    target.cutting_after_target = true;
+    target.tool_state_after_target = 3;
 
     const std::vector<mpc::MissionSegment> segments =
         mpc::buildMissionSegments(
@@ -58,8 +58,7 @@ TEST(Mission, FirstSegmentStartsForwardWithoutCutting)
         segments[0].travel_direction,
         mpc::TravelDirection::Forward);
 
-    EXPECT_FALSE(
-        segments[0].cutting);
+    EXPECT_EQ(segments[0].tool_state, 0U);
 
     EXPECT_EQ(
         segments[0].arrival_behavior,
@@ -83,7 +82,7 @@ TEST(Mission, TargetEffectsApplyToFollowingSegment)
         mpc::ArrivalBehavior::Pass;
     target_1.direction_after_target =
         mpc::TravelDirection::Forward;
-    target_1.cutting_after_target = true;
+    target_1.tool_state_after_target = 3;
 
     mpc::MissionTarget target_2;
     target_2.pose.x = 3.0;
@@ -102,7 +101,7 @@ TEST(Mission, TargetEffectsApplyToFollowingSegment)
         segments[0].travel_direction,
         mpc::TravelDirection::Forward);
 
-    EXPECT_FALSE(segments[0].cutting);
+    EXPECT_EQ(segments[0].tool_state, 0U);
 
     EXPECT_EQ(
         segments[0].arrival_behavior,
@@ -113,7 +112,7 @@ TEST(Mission, TargetEffectsApplyToFollowingSegment)
         segments[1].travel_direction,
         mpc::TravelDirection::Backward);
 
-    EXPECT_FALSE(segments[1].cutting);
+    EXPECT_EQ(segments[1].tool_state, 0U);
 
     EXPECT_EQ(
         segments[1].arrival_behavior,
@@ -124,7 +123,7 @@ TEST(Mission, TargetEffectsApplyToFollowingSegment)
         segments[2].travel_direction,
         mpc::TravelDirection::Forward);
 
-    EXPECT_TRUE(segments[2].cutting);
+    EXPECT_EQ(segments[2].tool_state, 3U);
 
     EXPECT_EQ(
         segments[2].arrival_behavior,

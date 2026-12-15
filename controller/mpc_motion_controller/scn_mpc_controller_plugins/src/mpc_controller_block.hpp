@@ -3,6 +3,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 #include <chrono>
 #include <optional>
 
@@ -13,7 +15,7 @@
 #include <scn_msgs/msg/crawler_mission.hpp>
 #include <geometry_msgs/msg/twist.hpp>
 #include <nav_msgs/msg/odometry.hpp>
-#include <std_msgs/msg/bool.hpp>
+#include <std_msgs/msg/u_int8.hpp>
 
 #include "scn_mpc_controller/core/mission_executor.hpp"
 #include "controller_configuration.hpp"
@@ -42,14 +44,14 @@ private:
         const scn_mpc_controller::core::Input& measured_input);
 
     bool publishControllerOutput(const scn_mpc_controller::core::Input& command,
-        bool cutting) noexcept;
+        std::uint8_t tool_state) noexcept;
 
     bool publishSafeStop() noexcept;
 
     bpe::TypedConsumer<nav_msgs::msg::Odometry> odometry_input_;
     bpe::TypedConsumer<scn_msgs::msg::CrawlerMission> mission_input_;
     bpe::TypedProducer<geometry_msgs::msg::Twist> command_output_;
-    bpe::TypedProducer<std_msgs::msg::Bool> cutting_output_;
+    bpe::TypedProducer<std_msgs::msg::UInt8> tool_state_output_;
 
     MpcControllerConfiguration configuration_{};
     scn_mpc_controller::core::MissionExecutionState execution_state_{};

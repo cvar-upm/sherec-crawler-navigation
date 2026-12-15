@@ -4,7 +4,7 @@
 #include <gtest/gtest.h>
 #include <block_plugin_engine/typed_blackboard.hpp>
 #include <geometry_msgs/msg/twist.hpp>
-#include <std_msgs/msg/bool.hpp>
+#include <std_msgs/msg/u_int8.hpp>
 #include <yaml-cpp/yaml.h>
 #include <chrono>
 #include <thread>
@@ -38,8 +38,8 @@ YAML::Node loadConfiguration(const std::string& suffix)
     config["blackboard_output"] =
         "test_mpc_command_" + suffix;
 
-    config["blackboard_cutting_output"] =
-        "test_mpc_cutting_" + suffix;
+    config["blackboard_tool_state_output"] =
+        "test_mpc_tool_state_" + suffix;
 
     return config;
 }
@@ -59,11 +59,11 @@ TEST(MpcControllerBlock, PublishesSafeOutputDuringLifecycle)
     bpe::TypedConsumer<geometry_msgs::msg::Twist>
         command_reader;
 
-    bpe::TypedConsumer<std_msgs::msg::Bool>
-        cutting_reader;
+    bpe::TypedConsumer<std_msgs::msg::UInt8>
+        tool_state_reader;
 
     command_reader.bind("test_mpc_command_lifecycle");
-    cutting_reader.bind("test_mpc_cutting_lifecycle");
+    tool_state_reader.bind("test_mpc_tool_state_lifecycle");
 
     EXPECT_EQ(
         block.start(),
@@ -83,12 +83,12 @@ TEST(MpcControllerBlock, PublishesSafeOutputDuringLifecycle)
     }
 
     {
-        auto cutting =
-            cutting_reader.read_access();
+        auto tool_state =
+            tool_state_reader.read_access();
 
-        ASSERT_TRUE(cutting.has_new_value());
+        ASSERT_TRUE(tool_state.has_new_value());
 
-        EXPECT_FALSE(cutting.value().data);
+        EXPECT_EQ(tool_state.value().data, 0U);
     }
 
     EXPECT_EQ(
@@ -96,7 +96,7 @@ TEST(MpcControllerBlock, PublishesSafeOutputDuringLifecycle)
         bpe::ExecutionResult::SUCCESS);
 
     EXPECT_TRUE(command_reader.read_access().has_new_value());
-    EXPECT_TRUE(cutting_reader.read_access().has_new_value());
+    EXPECT_TRUE(tool_state_reader.read_access().has_new_value());
 
     EXPECT_EQ(
         block.stop(),
@@ -116,12 +116,12 @@ TEST(MpcControllerBlock, PublishesSafeOutputDuringLifecycle)
     }
 
     {
-        auto cutting =
-            cutting_reader.read_access();
+        auto tool_state =
+            tool_state_reader.read_access();
 
-        ASSERT_TRUE(cutting.has_new_value());
+        ASSERT_TRUE(tool_state.has_new_value());
 
-        EXPECT_FALSE(cutting.value().data);
+        EXPECT_EQ(tool_state.value().data, 0U);
     }
 
     EXPECT_EQ(
@@ -131,9 +131,6 @@ TEST(MpcControllerBlock, PublishesSafeOutputDuringLifecycle)
 
 TEST(MpcControllerBlock, RunsMissionFromOdometry)
 {
-    using CrawlerTarget =
-        scn_msgs::msg::CrawlerTarget;
-
     const YAML::Node config =
         loadConfiguration("control");
 
@@ -146,8 +143,8 @@ TEST(MpcControllerBlock, RunsMissionFromOdometry)
     bpe::TypedConsumer<geometry_msgs::msg::Twist>
         command_reader;
 
-    bpe::TypedConsumer<std_msgs::msg::Bool>
-        cutting_reader;
+    bpe::TypedConsumer<std_msgs::msg::UInt8>
+        tool_state_reader;
 
     odometry_writer.bind(
         "test_mpc_odometry_control");
@@ -158,8 +155,8 @@ TEST(MpcControllerBlock, RunsMissionFromOdometry)
     command_reader.bind(
         "test_mpc_command_control");
 
-    cutting_reader.bind(
-        "test_mpc_cutting_control");
+    tool_state_reader.bind(
+        "test_mpc_tool_state_control");
 
     plugin::MpcControllerBlock block;
 
@@ -194,8 +191,15 @@ TEST(MpcControllerBlock, RunsMissionFromOdometry)
         target.pose.position.x = 0.5;
         target.pose.position.y = 0.0;
         target.pose.orientation.w = 1.0;
-        target.mode = CrawlerTarget::REACH;
+        target.maneuver = scn_msgs::msg::CrawlerTarget::PASS;
+        target.tool_state = scn_msgs::msg::CrawlerTarget::CUTTING |
+            scn_msgs::msg::CrawlerTarget::CLEANING;
 
+        mission.targets.push_back(target);
+
+        target.pose.position.x = 1.0;
+        target.maneuver = 0;
+        target.tool_state = 0;
         mission.targets.push_back(target);
     }
 
@@ -224,16 +228,40 @@ TEST(MpcControllerBlock, RunsMissionFromOdometry)
     }
 
     {
-        auto cutting =
-            cutting_reader.read_access();
+        auto tool_state =
+            tool_state_reader.read_access();
 
-        ASSERT_TRUE(cutting.has_new_value());
-        EXPECT_FALSE(cutting.value().data);
+        ASSERT_TRUE(tool_state.has_new_value());
+        EXPECT_EQ(tool_state.value().data, 0U);
+    }
+
+    // Cross the PASS target: the outgoing segment must carry both tool bits.
+    {
+        auto output = odometry_writer.write_access();
+        auto& odometry = output.value();
+        odometry = nav_msgs::msg::Odometry{};
+        odometry.pose.pose.position.x = 0.55;
+        odometry.pose.pose.orientation.w = 1.0;
+        odometry.twist.twist.linear.x = 0.01;
+    }
+
+    ASSERT_EQ(block.execute(), bpe::ExecutionResult::SUCCESS);
+    {
+        auto tool_state = tool_state_reader.read_access();
+        ASSERT_TRUE(tool_state.has_new_value());
+        EXPECT_EQ(tool_state.value().data,
+            scn_msgs::msg::CrawlerTarget::CUTTING |
+            scn_msgs::msg::CrawlerTarget::CLEANING);
     }
 
     EXPECT_EQ(
         block.stop(),
         bpe::BlockResult::SUCCESS);
+    {
+        auto tool_state = tool_state_reader.read_access();
+        ASSERT_TRUE(tool_state.has_new_value());
+        EXPECT_EQ(tool_state.value().data, 0U);
+    }
 
     EXPECT_EQ(
         block.cleanup(),
@@ -242,8 +270,6 @@ TEST(MpcControllerBlock, RunsMissionFromOdometry)
 
 TEST(MpcControllerBlock, StopsWhenActiveMissionOdometryTimesOut)
 {
-    using CrawlerTarget = scn_msgs::msg::CrawlerTarget;
-
     const YAML::Node config =
         loadConfiguration("odometry_timeout");
 
@@ -256,8 +282,8 @@ TEST(MpcControllerBlock, StopsWhenActiveMissionOdometryTimesOut)
     bpe::TypedConsumer<geometry_msgs::msg::Twist>
         command_reader;
 
-    bpe::TypedConsumer<std_msgs::msg::Bool>
-        cutting_reader;
+    bpe::TypedConsumer<std_msgs::msg::UInt8>
+        tool_state_reader;
 
     odometry_writer.bind(
         "test_mpc_odometry_odometry_timeout");
@@ -268,8 +294,8 @@ TEST(MpcControllerBlock, StopsWhenActiveMissionOdometryTimesOut)
     command_reader.bind(
         "test_mpc_command_odometry_timeout");
 
-    cutting_reader.bind(
-        "test_mpc_cutting_odometry_timeout");
+    tool_state_reader.bind(
+        "test_mpc_tool_state_odometry_timeout");
 
     plugin::MpcControllerBlock block;
 
@@ -304,7 +330,7 @@ TEST(MpcControllerBlock, StopsWhenActiveMissionOdometryTimesOut)
         target.pose.position.x = 0.5;
         target.pose.position.y = 0.0;
         target.pose.orientation.w = 1.0;
-        target.mode = CrawlerTarget::REACH;
+        target.maneuver = 0;
 
         mission.targets.push_back(target);
     }
@@ -344,11 +370,11 @@ TEST(MpcControllerBlock, StopsWhenActiveMissionOdometryTimesOut)
     }
 
     {
-        auto cutting =
-            cutting_reader.read_access();
+        auto tool_state =
+            tool_state_reader.read_access();
 
-        ASSERT_TRUE(cutting.has_new_value());
-        EXPECT_FALSE(cutting.value().data);
+        ASSERT_TRUE(tool_state.has_new_value());
+        EXPECT_EQ(tool_state.value().data, 0U);
     }
 
     EXPECT_EQ(
@@ -362,8 +388,6 @@ TEST(MpcControllerBlock, StopsWhenActiveMissionOdometryTimesOut)
 
 TEST(MpcControllerBlock, StopsWhenOdometryIsNonFinite)
 {
-    using CrawlerTarget = scn_msgs::msg::CrawlerTarget;
-
     const YAML::Node config =
         loadConfiguration("non_finite");
 
@@ -376,8 +400,8 @@ TEST(MpcControllerBlock, StopsWhenOdometryIsNonFinite)
     bpe::TypedConsumer<geometry_msgs::msg::Twist>
         command_reader;
 
-    bpe::TypedConsumer<std_msgs::msg::Bool>
-        cutting_reader;
+    bpe::TypedConsumer<std_msgs::msg::UInt8>
+        tool_state_reader;
 
     odometry_writer.bind(
         "test_mpc_odometry_non_finite");
@@ -388,8 +412,8 @@ TEST(MpcControllerBlock, StopsWhenOdometryIsNonFinite)
     command_reader.bind(
         "test_mpc_command_non_finite");
 
-    cutting_reader.bind(
-        "test_mpc_cutting_non_finite");
+    tool_state_reader.bind(
+        "test_mpc_tool_state_non_finite");
 
     plugin::MpcControllerBlock block;
 
@@ -424,7 +448,7 @@ TEST(MpcControllerBlock, StopsWhenOdometryIsNonFinite)
         target.pose.position.x = 0.5;
         target.pose.position.y = 0.0;
         target.pose.orientation.w = 1.0;
-        target.mode = CrawlerTarget::REACH;
+        target.maneuver = 0;
 
         mission.targets.push_back(target);
     }
@@ -470,11 +494,11 @@ TEST(MpcControllerBlock, StopsWhenOdometryIsNonFinite)
     }
 
     {
-        auto cutting =
-            cutting_reader.read_access();
+        auto tool_state =
+            tool_state_reader.read_access();
 
-        ASSERT_TRUE(cutting.has_new_value());
-        EXPECT_FALSE(cutting.value().data);
+        ASSERT_TRUE(tool_state.has_new_value());
+        EXPECT_EQ(tool_state.value().data, 0U);
     }
 
     EXPECT_EQ(
@@ -488,8 +512,6 @@ TEST(MpcControllerBlock, StopsWhenOdometryIsNonFinite)
 
 TEST(MpcControllerBlock, RejectsNewMissionWhileActiveMissionIsRunning)
 {
-    using CrawlerTarget = scn_msgs::msg::CrawlerTarget;
-
     const YAML::Node config =
         loadConfiguration("mission_replacement");
 
@@ -502,8 +524,8 @@ TEST(MpcControllerBlock, RejectsNewMissionWhileActiveMissionIsRunning)
     bpe::TypedConsumer<geometry_msgs::msg::Twist>
         command_reader;
 
-    bpe::TypedConsumer<std_msgs::msg::Bool>
-        cutting_reader;
+    bpe::TypedConsumer<std_msgs::msg::UInt8>
+        tool_state_reader;
 
     odometry_writer.bind(
         "test_mpc_odometry_mission_replacement");
@@ -514,8 +536,8 @@ TEST(MpcControllerBlock, RejectsNewMissionWhileActiveMissionIsRunning)
     command_reader.bind(
         "test_mpc_command_mission_replacement");
 
-    cutting_reader.bind(
-        "test_mpc_cutting_mission_replacement");
+    tool_state_reader.bind(
+        "test_mpc_tool_state_mission_replacement");
 
     plugin::MpcControllerBlock block;
 
@@ -550,7 +572,7 @@ TEST(MpcControllerBlock, RejectsNewMissionWhileActiveMissionIsRunning)
         target.pose.position.x = 0.5;
         target.pose.position.y = 0.0;
         target.pose.orientation.w = 1.0;
-        target.mode = CrawlerTarget::REACH;
+        target.maneuver = 0;
 
         mission.targets.push_back(target);
     }
@@ -582,7 +604,7 @@ TEST(MpcControllerBlock, RejectsNewMissionWhileActiveMissionIsRunning)
         replacement_target.pose.position.x = -0.5;
         replacement_target.pose.position.y = 0.0;
         replacement_target.pose.orientation.w = 1.0;
-        replacement_target.mode = CrawlerTarget::REACH;
+        replacement_target.maneuver = 0;
 
         mission.targets.push_back(replacement_target);
     }
@@ -612,11 +634,11 @@ TEST(MpcControllerBlock, RejectsNewMissionWhileActiveMissionIsRunning)
     }
 
     {
-        auto cutting =
-            cutting_reader.read_access();
+        auto tool_state =
+            tool_state_reader.read_access();
 
-        ASSERT_TRUE(cutting.has_new_value());
-        EXPECT_FALSE(cutting.value().data);
+        ASSERT_TRUE(tool_state.has_new_value());
+        EXPECT_EQ(tool_state.value().data, 0U);
     }
 
     EXPECT_EQ(

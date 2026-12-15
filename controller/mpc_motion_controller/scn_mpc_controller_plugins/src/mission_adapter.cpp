@@ -99,26 +99,26 @@ std::vector<scn_mpc_controller::core::MissionTarget> missionFromMessage(const sc
         throw std::invalid_argument("Mission must contain at least one target");
     }
 
-    constexpr std::uint16_t known_modes = CrawlerTarget::REACH | CrawlerTarget::PASS | CrawlerTarget::CUTTING | CrawlerTarget::BACKWARD;
+    constexpr std::uint8_t known_maneuvers = CrawlerTarget::PASS;
 
     std::vector<core::MissionTarget> targets;
     targets.reserve(mission.targets.size());
 
     for (const auto& source : mission.targets)
     {
-        const auto unknown_modes = static_cast<std::uint16_t>(source.mode & static_cast<std::uint16_t>(~known_modes));
+        const auto unknown_maneuvers = source.maneuver & static_cast<std::uint8_t>(~known_maneuvers);
 
-        if (unknown_modes != 0)
+        if (unknown_maneuvers != 0)
         {
-            throw std::invalid_argument("Mission target contains an unknown mode bit");
+            throw std::invalid_argument("Mission target contains an unknown maneuver bit");
         }
 
         core::MissionTarget target;
         target.pose = stateFromPose(source.pose);
 
-        target.arrival_behavior = (source.mode & CrawlerTarget::PASS) != 0U ? core::ArrivalBehavior::Pass : core::ArrivalBehavior::Stop;
-        target.direction_after_target = (source.mode & CrawlerTarget::BACKWARD) != 0U ? core::TravelDirection::Backward : core::TravelDirection::Forward;
-        target.cutting_after_target = (source.mode & CrawlerTarget::CUTTING) != 0U;
+        target.arrival_behavior = (source.maneuver & CrawlerTarget::PASS) != 0U ? core::ArrivalBehavior::Pass : core::ArrivalBehavior::Stop;
+        target.direction_after_target = source.backward ? core::TravelDirection::Backward : core::TravelDirection::Forward;
+        target.tool_state_after_target = source.tool_state;
 
         targets.push_back(target);
     }

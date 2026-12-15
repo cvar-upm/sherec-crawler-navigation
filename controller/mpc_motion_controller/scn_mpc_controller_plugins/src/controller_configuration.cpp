@@ -229,9 +229,9 @@ MpcControllerConfiguration parseMpcControllerConfiguration(const YAML::Node& con
     result.mission_input = requiredString(config, "blackboard_input", "config");
     result.odometry_input = requiredString(config, "blackboard_odometry_input", "config");
     result.command_output = requiredString(config, "blackboard_output", "config");
-    result.cutting_output = requiredString(config, "blackboard_cutting_output", "config");
+    result.tool_state_output = requiredString(config, "blackboard_tool_state_output", "config");
 
-    const std::set<std::string> blackboard_names{result.mission_input, result.odometry_input, result.command_output, result.cutting_output};
+    const std::set<std::string> blackboard_names{result.mission_input, result.odometry_input, result.command_output, result.tool_state_output};
     if (blackboard_names.size() != 4U)
     {
         throw std::runtime_error("Blackboard input and output names must be distinct");

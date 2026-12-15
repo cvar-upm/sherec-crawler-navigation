@@ -344,7 +344,7 @@ blocks:
       blackboard_input: crawler_mission
       blackboard_odometry_input: estimated_state
       blackboard_output: crawler/cmd_vel
-      blackboard_cutting_output: crawler/cutting
+      blackboard_tool_state_output: crawler/tool_state
       tick_s: 0.02
       # TUNING REQUIRED: illustrative numerical parameters, not robot-validated.
       nominal_speed: 0.08
@@ -392,14 +392,14 @@ blocks:
       blackboard_input: crawler/cmd_vel
       qos_depth: 10
 
-  # Cutting state (logical output only, no simulated cutting actuator).
-  - name: crawler_cutting_output
+  # Tool state (logical output only, no simulated tool actuator).
+  - name: crawler_tool_state_output
     type: bpe_ros_boundary_plugins/RosOutputBlock
     execution:
       policy: timer
       period: 20ms
     config:
-      topic: /crawler/cutting
-      ros_type: std_msgs/msg/Bool
-      blackboard_input: crawler/cutting
+      topic: /crawler/tool_state
+      ros_type: std_msgs/msg/UInt8
+      blackboard_input: crawler/tool_state
       qos_depth: 10

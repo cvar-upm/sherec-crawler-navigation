@@ -57,12 +57,12 @@ class TruthIdealMissionTest(Node):
         if self.mode_name == "backward":
             via_x, via_y = self.via
             mission.targets.append(self.make_target(
-                via_x, via_y, CrawlerTarget.REACH | CrawlerTarget.BACKWARD))
+                via_x, via_y, backward=True))
             self.get_logger().info(
                 f"Via target (forward): ({via_x:.3f}, {via_y:.3f})")
 
         mission.targets.append(self.make_target(
-            self.target_x, self.target_y, CrawlerTarget.REACH))
+            self.target_x, self.target_y))
 
         self.mission_publisher.publish(mission)
         self.mission_sent = True
@@ -72,9 +72,11 @@ class TruthIdealMissionTest(Node):
         )
 
     @staticmethod
-    def make_target(x, y, mode):
+    def make_target(x, y, backward=False):
         target = CrawlerTarget()
-        target.mode = mode
+        target.maneuver = 0
+        target.backward = backward
+        target.tool_state = 0
         target.pose.position.x = x
         target.pose.position.y = y
         target.pose.orientation.w = 1.0

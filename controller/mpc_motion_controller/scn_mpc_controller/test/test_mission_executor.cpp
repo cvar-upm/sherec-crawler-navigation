@@ -351,7 +351,7 @@ TEST(
 
 TEST(
     MissionExecutor,
-    PassAdvancesToFollowingSegmentAndUpdatesCutting)
+    PassAdvancesToFollowingSegmentAndUpdatesToolState)
 {
     mpc::MissionSegment first_segment;
 
@@ -361,7 +361,7 @@ TEST(
     first_segment.arrival_behavior =
         mpc::ArrivalBehavior::Pass;
 
-    first_segment.cutting = false;
+    first_segment.tool_state = 0;
 
     mpc::MissionSegment second_segment;
 
@@ -371,7 +371,7 @@ TEST(
     second_segment.arrival_behavior =
         mpc::ArrivalBehavior::Stop;
 
-    second_segment.cutting = true;
+    second_segment.tool_state = 3;
 
     mpc::State current_state;
     current_state.yaw = 0.0;
@@ -390,8 +390,7 @@ TEST(
         execution.motion_mode,
         mpc::MissionMotionMode::Tracking);
 
-    EXPECT_FALSE(
-        mpc::isCuttingRequested(execution));
+    EXPECT_EQ(mpc::activeToolState(execution), 0U);
 
     current_state.x = 1.10;
 
@@ -420,8 +419,7 @@ TEST(
         0.10,
         1.0e-12);
 
-    EXPECT_TRUE(
-        mpc::isCuttingRequested(execution));
+    EXPECT_EQ(mpc::activeToolState(execution), 3U);
 
     EXPECT_EQ(
         execution.previous_mpc_decision.size(),
@@ -479,20 +477,19 @@ TEST(
         execution.status,
         mpc::MissionExecutionStatus::Completed);
 
-    EXPECT_FALSE(
-        mpc::isCuttingRequested(execution));
+    EXPECT_EQ(mpc::activeToolState(execution), 0U);
 }
 
 TEST(
     MissionExecutor,
-    EmergencyDisablesCuttingAndClearsWarmStart)
+    EmergencyDisablesToolStateAndClearsWarmStart)
 {
     mpc::MissionSegment segment;
 
     segment.start.x = 0.0;
     segment.goal.x = 1.0;
 
-    segment.cutting = true;
+    segment.tool_state = 3;
 
     mpc::State current_state;
     current_state.yaw = 0.0;
@@ -507,8 +504,7 @@ TEST(
             0.0,
             supervisor_parameters);
 
-    ASSERT_TRUE(
-        mpc::isCuttingRequested(execution));
+    ASSERT_EQ(mpc::activeToolState(execution), 3U);
 
     execution.previous_mpc_decision =
         Eigen::VectorXd::Ones(6);
@@ -519,8 +515,7 @@ TEST(
         execution.status,
         mpc::MissionExecutionStatus::Emergency);
 
-    EXPECT_FALSE(
-        mpc::isCuttingRequested(execution));
+    EXPECT_EQ(mpc::activeToolState(execution), 0U);
 
     EXPECT_EQ(
         execution.previous_mpc_decision.size(),

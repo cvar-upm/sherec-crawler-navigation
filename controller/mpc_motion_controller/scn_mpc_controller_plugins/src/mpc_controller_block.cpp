@@ -41,7 +41,7 @@ bpe::BlockResult MpcControllerBlock::configure(const bpe::BlockConfig& config)
         odometry_input_.bind(configuration_.odometry_input);
         mission_input_.bind(configuration_.mission_input);
         command_output_.bind(configuration_.command_output);
-        cutting_output_.bind(configuration_.cutting_output);
+        tool_state_output_.bind(configuration_.tool_state_output);
 
         configured_ = true;
         return bpe::BlockResult::SUCCESS;
@@ -120,7 +120,7 @@ bpe::ExecutionResult MpcControllerBlock::execute()
         const core::MissionControlResult result = core::stepMissionControl(execution_state_, current_state,
             measured_input.linear_velocity, measured_input.angular_velocity, configuration_.control);
 
-        const bool published = publishControllerOutput(result.command, result.cutting_requested);
+        const bool published = publishControllerOutput(result.command, result.tool_state);
         const bool solver_ok = !result.qp_attempted || result.qp_converged;
         return published && solver_ok ? bpe::ExecutionResult::SUCCESS : bpe::ExecutionResult::FAILURE;
     }
@@ -229,7 +229,7 @@ void MpcControllerBlock::startPendingMission(const core::State& state, const cor
     pending_mission_.reset();
 }
 
-bool MpcControllerBlock::publishControllerOutput(const core::Input& command, bool cutting) noexcept
+bool MpcControllerBlock::publishControllerOutput(const core::Input& command, std::uint8_t tool_state) noexcept
 {
     // Non-finite control output cannot be sent to the robot.
     const bool command_is_finite = std::isfinite(command.linear_velocity) && std::isfinite(command.angular_velocity);
@@ -253,12 +253,12 @@ bool MpcControllerBlock::publishControllerOutput(const core::Input& command, boo
 
     try
     {
-        auto output = cutting_output_.write_access();
-        output.value().data = command_is_finite && cutting;
+        auto output = tool_state_output_.write_access();
+        output.value().data = command_is_finite ? tool_state : 0U;
     }
     catch (...)
     {
-        std::cerr << "Failed to publish cutting command" << std::endl;
+        std::cerr << "Failed to publish tool state" << std::endl;
         success = false;
     }
 
@@ -267,7 +267,7 @@ bool MpcControllerBlock::publishControllerOutput(const core::Input& command, boo
 
 bool MpcControllerBlock::publishSafeStop() noexcept
 {
-    return publishControllerOutput(core::Input{}, false);
+    return publishControllerOutput(core::Input{}, 0);
 }
 
 }  // namespace scn_mpc_controller_plugins

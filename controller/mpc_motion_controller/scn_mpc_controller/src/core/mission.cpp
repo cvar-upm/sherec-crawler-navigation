@@ -19,7 +19,7 @@ std::vector<MissionSegment> buildMissionSegments(const State& initial_pose, cons
 
     TravelDirection active_direction = TravelDirection::Forward;
 
-    bool active_cutting = false;
+    std::uint8_t active_tool_state = 0;
 
     for (const MissionTarget& target : targets) {
         MissionSegment segment;
@@ -28,7 +28,7 @@ std::vector<MissionSegment> buildMissionSegments(const State& initial_pose, cons
         segment.goal = target.pose;
 
         segment.travel_direction = active_direction;
-        segment.cutting = active_cutting;
+        segment.tool_state = active_tool_state;
 
         segment.arrival_behavior = target.arrival_behavior;
         segments.push_back(segment);
@@ -36,7 +36,7 @@ std::vector<MissionSegment> buildMissionSegments(const State& initial_pose, cons
         // Next start point
         segment_start = target.pose;
         active_direction = target.direction_after_target;
-        active_cutting = target.cutting_after_target;
+        active_tool_state = target.tool_state_after_target;
     }
 
     return segments;
