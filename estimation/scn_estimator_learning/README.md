@@ -8,6 +8,13 @@ and later the training of a learned residual on top of the hardware timing model
 the features are computed online in C++ (`TimingFeatures` of `scn_estimator_core`), so a trained model
 uses the same features on the robot.
 
+## Colcon disable
+
+> ATTENTION:
+> This component is disable in the automatic compilation in colcon build due to issues on
+> its dependencies and because it is not a running component but a training tool.
+> While the COLCON_IGNORE file exists in its directory the colcon build process will skip it.
+
 ## Authorship and license
 
 **Author:** Guanliang Li.
