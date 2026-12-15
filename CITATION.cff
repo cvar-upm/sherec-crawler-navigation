@@ -1,0 +1,57 @@
+# SPDX-FileCopyrightText: 2026 Universidad Politécnica de Madrid (UPM) - CVAR-UPM
+# SPDX-License-Identifier: BSD-3-Clause
+
+cff-version: 1.2.0
+message: "If you use this software, please cite it using the metadata below."
+title: "SHEREC Crawler Navigation (SCN)"
+type: software
+authors:
+  - given-names: Iván Clemente
+    family-names: Alvarez del Río
+    affiliation: Universidad Politécnica de Madrid (UPM) - CVAR-UPM
+  - given-names: Pedro
+    family-names: Espinosa Angulo
+    affiliation: Universidad Politécnica de Madrid (UPM) - CVAR-UPM
+  - given-names: Irene
+    family-names: Fernández Albares
+    affiliation: Universidad Politécnica de Madrid (UPM) - CVAR-UPM
+  - given-names: Julián Camilo
+    family-names: Giraldo Castro
+    affiliation: Universidad Politécnica de Madrid (UPM) - CVAR-UPM
+  - given-names: Guanliang
+    family-names: Li
+    affiliation: Universidad Politécnica de Madrid (UPM) - CVAR-UPM
+  - given-names: Santiago
+    family-names: Tapia-Fernández
+    affiliation: Universidad Politécnica de Madrid (UPM) - CVAR-UPM
+    orcid: https://orcid.org/0000-0002-1418-9276
+repository-code: https://github.com/cvar-upm/sherec-crawler-navigation
+url: https://cvar-upm.github.io/sherec-crawler-navigation/
+license: BSD-3-Clause
+abstract: >-
+  SHEREC Crawler Navigation is a modular software system for navigation
+  of a magnetic tracked crawler. It includes interfaces, geometric coverage
+  and mission planning, motion control, state estimation, visual localization,
+  and simulation, with components integrated through the Block Plugin Engine
+  and ROS 2.
+keywords:
+  - robotics
+  - crawler navigation
+  - ROS 2
+  - coverage path planning
+  - motion control
+  - state estimation
+  - visual localization
+  - simulation
+references:
+  - type: thesis
+    title: "Planificación de Rutas de Cobertura de Área y Gestión Dinámica de Misiones para Sistemas Multi-UAV"
+    authors:
+      - given-names: Marco Andrés
+        family-names: Luna Aguirre
+        orcid: https://orcid.org/0000-0003-1036-7538
+    year: 2024
+    doi: 10.20868/UPM.thesis.83836
+    institution:
+      name: Universidad Politécnica de Madrid
+    thesis-type: PhD
