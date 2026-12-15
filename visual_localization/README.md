@@ -1,5 +1,20 @@
+<!-- SPDX-FileCopyrightText: 2026 Universidad Politécnica de Madrid (UPM) - CVAR-UPM -->
+<!-- SPDX-License-Identifier: BSD-3-Clause -->
+
 # ArUco Detection
 This ROS2 workspace is for the detection of the ArUco and everything needed to do that.
+
+## Authors and development history
+
+Both `hkkn_aruco_detection` and `hkkn_aruco_plugins` share the following authors:
+
+- **Iván Clemente Alvarez del Río** — author of the original Python implementation,
+  which served as the basis for the subsequent development.
+- **Julián Camilo Giraldo Castro** — author of the C++ implementation and its
+  integration with the Block Plugin Engine (BPE).
+
+The current packages build on the original work and are distributed under the
+BSD 3-Clause License. See the `LICENSE` file in each package.
 
 ## ROS2 packages
 The following are a descriptions and contents of the packages:

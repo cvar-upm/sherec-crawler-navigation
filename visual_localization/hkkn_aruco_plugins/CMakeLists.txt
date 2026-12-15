@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Universidad Politécnica de Madrid (UPM) - CVAR-UPM
+# SPDX-License-Identifier: BSD-3-Clause
+
 cmake_minimum_required(VERSION 3.8)
 project(hkkn_aruco_plugins)
 
@@ -91,5 +94,7 @@ ament_export_libraries(
 ament_export_targets(
   export_${PROJECT_NAME}
 )
+
+install(FILES LICENSE DESTINATION share/${PROJECT_NAME})
 
 ament_package()

@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Universidad Politécnica de Madrid (UPM) - CVAR-UPM
+// SPDX-License-Identifier: BSD-3-Clause
+
 #include "hkkn_aruco_plugins/video_capture_block.hpp"
 
 #include <rclcpp/rclcpp.hpp>

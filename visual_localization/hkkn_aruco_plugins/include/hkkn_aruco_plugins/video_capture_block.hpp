@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Universidad Politécnica de Madrid (UPM) - CVAR-UPM
+// SPDX-License-Identifier: BSD-3-Clause
+
 #ifndef HKKN_ARUCO_PLUGINS__ARUCO_DETECTOR_BLOCK_HPP_
 #define HKKN_ARUCO_PLUGINS__ARUCO_DETECTOR_BLOCK_HPP_
 
