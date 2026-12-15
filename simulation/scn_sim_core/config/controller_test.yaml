@@ -214,11 +214,11 @@ sensors:
       logic_voltage: 12.0                                   # [V] recordings: ~11.97 V
       supply_resistance: 0.05                               # [Ohm] power voltage sag [unsure]
       pdo:
-        # Every TPDO: sent when its values changed (on_change), never twice within inhibit_time.
+        # Every TPDO: sent on change or when event_timer expires, subject to inhibit_time.
         encoder:              # ticks, rpm, temperature
           check_rate: 10.0    # [Hz] engine measurement rate, about 10 Hz
-          on_change: true     # nothing is sent while the motor stands still
-          event_timer: 0.0
+          on_change: true     # send changes immediately when allowed by inhibit_time
+          event_timer: 0.1    # periodic encoder data at standstill; see simulation/README.md
           inhibit_time: 0.1   # [s]
           phase: 0.0          # [s] slot inside the 100 ms cycle [unsure]
         # Currents and voltages are sent every 100 ms even when unchanged (recordings: also at

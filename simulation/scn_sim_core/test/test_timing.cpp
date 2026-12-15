@@ -124,7 +124,7 @@ TEST(Timing, ArrivalIsTheGatewayOutputTime)
   }
 }
 
-TEST(Timing, MotorPdoRespectsInhibitTimeAndGoesSilentWhenStopped)
+TEST(Timing, MotorPdoRespectsInhibitTimeAndReportsAtStandstill)
 {
   SimConfig c = defaults();
   c.comm.gateway.setRace({GatewayParams::RaceMode::kNone});
@@ -133,19 +133,31 @@ TEST(Timing, MotorPdoRespectsInhibitTimeAndGoesSilentWhenStopped)
   Recorder rec;
   sim.setSink(&rec);
   sim.runUntil(12.0);
-  std::vector<double> tq;
-  for (const auto& t : rec.timings) {
-    // Node 1 (the right motor in the defaults): phase 0, +25 ppm clock.
-    if (t.fresh && t.channel == Channel::kMotorEncoderR) tq.push_back(t.measurement->t_r);  // send decision
+
+  for (const auto side : {kLeft, kRight}) {
+    const auto channel = motorChannel(kPdoEncoder, side);
+    const auto& cfg = c.motors[side].pdo[kPdoEncoder];
+    ASSERT_GT(cfg.event_timer, 0.0);
+    ASSERT_GT(cfg.check_rate, 0.0);
+
+    std::vector<double> tq;
+    for (const auto& t : rec.timings) {
+      if (t.fresh && t.channel == channel) tq.push_back(t.measurement->t_r);
+    }
+    ASSERT_GT(tq.size(), 20u);
+    // Initial feedback on both motors, despite the stationary command and the power-up phase.
+    EXPECT_LT(tq.front(), 0.25);
+
+    // Event timers are checked on sampling ticks; clock jitter can defer an expired timer
+    // by one check interval. Allow 10 ms for timing effects and the final gateway delivery.
+    const double max_gap = cfg.event_timer + 1.0 / cfg.check_rate + 0.01;
+    for (std::size_t i = 1; i < tq.size(); ++i) {
+      EXPECT_GE(tq[i] - tq[i - 1], cfg.inhibit_time * (1.0 - 1e-4));
+      EXPECT_LE(tq[i] - tq[i - 1], max_gap);
+    }
+    // Feedback must continue until the end of the run, long after the stop command at t=5 s.
+    EXPECT_GT(tq.back(), 12.0 - max_gap);
   }
-  ASSERT_GT(tq.size(), 20u);
-  for (std::size_t i = 1; i < tq.size(); ++i) {
-    // Inhibit time on the driver clock.
-    EXPECT_GE(tq[i] - tq[i - 1], c.motors[kRight].pdo[kPdoEncoder].inhibit_time * (1.0 - 1e-4));
-  }
-  // Stopped from t = 5 s. Holding against gravity, the speed-controlled motor still sags by
-  // single encoder ticks (1/16384 rev) while its PI integrator settles; then the driver is silent.
-  EXPECT_LT(tq.back(), 9.5);
 }
 
 TEST(Timing, CombinedMotorStatusMarksStaleSide)
@@ -348,8 +360,12 @@ TEST(Timing, MotorTpdoRatesAndOffset)
   // Driving 2..5 s: encoder at ~10 Hz on both sides.
   EXPECT_NEAR(countIn(Channel::kMotorEncoderL, 2.0, 5.0), 30, 2);
   EXPECT_NEAR(countIn(Channel::kMotorEncoderR, 2.0, 5.0), 30, 2);
-  // Stopped 12..16 s: no encoder TPDO, but currents and voltages every ~100 ms.
-  EXPECT_EQ(countIn(Channel::kMotorEncoderL, 12.0, 16.0), 0);
+  // Stopped 12..16 s: encoder reports continue. Clock jitter can defer an expired
+  // event timer by one 100 ms check, so the rate can range from ~5 to ~10 Hz.
+  for (const auto channel : {Channel::kMotorEncoderL, Channel::kMotorEncoderR}) {
+    EXPECT_GE(countIn(channel, 12.0, 16.0), 19);
+    EXPECT_LE(countIn(channel, 12.0, 16.0), 42);
+  }
   EXPECT_NEAR(countIn(Channel::kMotorCurrentL, 12.0, 16.0), 40, 2);
   EXPECT_NEAR(countIn(Channel::kMotorVoltageR, 12.0, 16.0), 40, 2);
   // Every motor TPDO produced one combined status.

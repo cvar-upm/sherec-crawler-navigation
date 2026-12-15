@@ -6,6 +6,7 @@
 Simulator of a magnetic tracked crawler on a ship hull plate (floor, wall or any inclination),
 with the sensor and CAN timing behaviour of the real robot. It produces the same sensor streams
 as the hardware plus the ground truth, for developing and evaluating state estimators.
+The motor reporting policy is a modelling assumption; see [Motor feedback at standstill](#motor-feedback-at-standstill).
 
 ROS 2 Humble, C++17. The core is ROS independent.
 
@@ -96,7 +97,7 @@ The observations follow the `scn_msgs` standard and are converted exactly like
 `crawler_tcp_interface`'s receiver does on the robot: `gateway_timestamp_ms` is the gateway time in
 whole milliseconds (the only time the robot gives), `header.stamp` the host arrival (simulated time;
 use `use_sim_time:=true`). There is no gateway sequence. Each motor is reported on its own topic
-only when its int32 ticks or whole rpm changed; currents in mA, voltages in mV. Parameters:
+according to the reporting policy described below; currents are in mA, voltages in mV. Parameters:
 `meters_per_encoder_revolution`, `meters_per_rpm_revolution` (default 0.00625, as
 `crawler_tcp_interface/config/config_draft.yaml`) and `motor1_side` (default `right`). The raw
 gateway output with its sequence, 0.1 ms stamps and TPDO flags is only in the `obs_*.csv` of
@@ -111,6 +112,36 @@ sender, it is sent every `sender_period` and holds the last twist (no command ti
 `sender_max_rpm` (2999), `sender_period` (0.1 s), with `meters_per_rpm_revolution` and `motor1_side`.
 `cmd_vel_interface: ideal` applies the twist at once with the simulator's track separation and stops after
 `drive.command_timeout`. `track_velocities` always drives the tracks directly (and stops the sender).
+
+### Motor feedback at standstill
+
+**Modelling assumption, pending validation on the physical crawler.** According to the
+manufacturer's information, motor data are transmitted on change. We expect that measurement
+noise (particularly current and voltage, even when encoder counts and speed are unchanged)
+will often cause transmissions at or near the nominal rate. This is a working hypothesis,
+not evidence that each individual encoder TPDO is transmitted periodically by the real
+motor driver.
+
+For navigation development, both `default.yaml` and `controller_test.yaml` configure
+the encoder TPDO with `on_change: true`, `event_timer: 0.1` s, `check_rate: 10.0` Hz
+and `inhibit_time: 0.1` s. This deliberately ensures recurring encoder feedback even
+at standstill (nominally 10 Hz; sampling and clock jitter affect the actual rate).
+Change-only CAN behaviour remains available for experiments by setting the encoder
+`event_timer` to zero, while keeping `on_change: true`.
+
+At the ROS gateway boundary, the `motor_report_on` node parameter defaults to
+`always`: every received combined motor observation publishes each motor with
+valid encoder data, even when the values are unchanged. `encoder` (publish only
+on changed counts or speed) and `any` (also on changed currents or voltages) are
+alternative experimental modes. Combined status messages can carry the last encoder
+sample; publishing one is not evidence that a new encoder measurement has occurred.
+
+Continuous feedback avoids a startup dependency cycle: odometry needs initial
+motor data for both tracks, while the controller (and, with `start_after`, the
+simulation command profile) waits for odometry before moving. Filtering unchanged
+motor data can leave the odometry uninitialized if it starts after the initial
+reports. Verify stationary, startup and moving telemetry on the real crawler
+before treating this simulation policy as a validated description of its hardware.
 
 ### Offline (faster than real time)
 

@@ -62,7 +62,7 @@ install(FILES
   ${CMAKE_CURRENT_BINARY_DIR}/scn_sim_coreConfigVersion.cmake
   DESTINATION ${CMAKE_INSTALL_DATADIR}/${PROJECT_NAME}/cmake)
 
-option(BUILD_TESTING "Build unit tests" ON)
+include(CTest)
 if(BUILD_TESTING)
   find_package(GTest REQUIRED)
   enable_testing()

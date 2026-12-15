@@ -106,9 +106,9 @@ private:
 
 /// CANopen motor driver (see MotorDriverConfig). Every internal sample updates the values
 /// mapped into its three TPDOs. Each TPDO is evaluated at its own check rate and sent when its
-/// values changed (or its event timer expired), never twice within its inhibit time. A stopped
-/// motor therefore stops sending encoder TPDOs, while the noisy currents and voltages keep
-/// coming.
+/// values changed (or its event timer expired), never twice within its inhibit time. With
+/// an event timer configured, even unchanged encoder values are transmitted periodically;
+/// disabling the timer permits silence at standstill.
 class MotorDriverDevice
 {
 public:

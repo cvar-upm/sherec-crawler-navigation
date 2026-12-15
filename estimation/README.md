@@ -99,6 +99,10 @@ The software is distributed under the BSD 3-Clause License (see [LICENSE](scn_es
 - Initial yaw from gravity; the start point is the hull origin.
 - Holds the encoder speeds while no TPDO arrives (zero-velocity update at standstill); paused
   when the motor current changes, which announces a speed change before the next TPDO.
+- The navigation simulation defaults to periodic motor feedback even at standstill to avoid
+  startup deadlocks. This is a modelling assumption, not a confirmed hardware property; see
+  [Motor feedback at standstill](../simulation/README.md#motor-feedback-at-standstill). Repeated
+  gateway reports need not represent new encoder samples.
 - Publishes `nav_msgs/Odometry` with real covariance, and a `nav_msgs/Path`.
 
 ## Packages
