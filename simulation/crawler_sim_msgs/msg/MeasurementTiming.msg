@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Universidad Politécnica de Madrid (UPM) - CVAR-UPM
+# SPDX-License-Identifier: BSD-3-Clause
+
 # SIMULATOR TRUTH. Not available on the real robot.
 # Timing chain of one measurement channel inside one gateway output.
 uint64 gateway_seq       # = seq of the observable message

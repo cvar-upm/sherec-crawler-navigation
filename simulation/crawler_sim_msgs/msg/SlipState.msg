@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Universidad Politécnica de Madrid (UPM) - CVAR-UPM
+# SPDX-License-Identifier: BSD-3-Clause
+
 # SIMULATOR TRUTH. Continuous slip quantities and derived labels. Index 0 = left, 1 = right.
 std_msgs/Header header
 float64[2] track_speed      # belt speed relative to body [m/s]

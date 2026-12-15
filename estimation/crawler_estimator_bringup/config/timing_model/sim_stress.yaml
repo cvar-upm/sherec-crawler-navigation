@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Universidad Politécnica de Madrid (UPM) - CVAR-UPM
+# SPDX-License-Identifier: BSD-3-Clause
+
 # Hardware timing per channel [s] (HardwareTimingModel): sampling -> read (periodic) -> gateway stamp.
 # Made by calibrate_timing_model.py from data/sim_stress_v2/truth_timing.csv
 stamp_resolution: 0.001

@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Universidad Politécnica de Madrid (UPM) - CVAR-UPM
+# SPDX-License-Identifier: BSD-3-Clause
+
 """Ratios of the recordings for randomized physics (Phase H): do the sampled ranges contain the real robot?
 
   ros2 run crawler_estimator_learning physics_ratios

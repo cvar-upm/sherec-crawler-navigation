@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Universidad Politécnica de Madrid (UPM) - CVAR-UPM
+// SPDX-License-Identifier: BSD-3-Clause
+
 // Checks of the configuration loader: typos and invalid values must be reported, not ignored.
 
 #include <string>

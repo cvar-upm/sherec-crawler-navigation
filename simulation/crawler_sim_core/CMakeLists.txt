@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Universidad Politécnica de Madrid (UPM) - CVAR-UPM
+# SPDX-License-Identifier: BSD-3-Clause
+
 cmake_minimum_required(VERSION 3.16)
 project(crawler_sim_core VERSION 0.1.0 LANGUAGES CXX)
 
@@ -29,6 +32,7 @@ target_link_libraries(crawler_sim_core PUBLIC Eigen3::Eigen PRIVATE yaml-cpp)
 target_compile_options(crawler_sim_core PRIVATE -Wall -Wextra)
 
 include(GNUInstallDirs)
+install(FILES LICENSE DESTINATION ${CMAKE_INSTALL_DATADIR}/${PROJECT_NAME})
 set(CONFIG_INSTALL_DIR ${CMAKE_INSTALL_DATADIR}/${PROJECT_NAME}/config)
 
 add_executable(crawler_sim_cli apps/crawler_sim_cli.cpp)

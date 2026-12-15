@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# SPDX-FileCopyrightText: 2026 Universidad Politécnica de Madrid (UPM) - CVAR-UPM
+# SPDX-License-Identifier: BSD-3-Clause
+
 """Delay PDFs per channel from a simulator timing truth, for the fixed-lag delay model (estimator.yaml delay_model).
 
   ros2 run crawler_estimator_evaluation make_delay_pdf.py SIM_DIR/truth_timing.csv --out delay_pdf.yaml

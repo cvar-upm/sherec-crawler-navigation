@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Universidad Politécnica de Madrid (UPM) - CVAR-UPM
+# SPDX-License-Identifier: BSD-3-Clause
+
 # Learned delay residual (train_delay_model.py); delay_model.type learned, model_file.
 type: learned_delay_residual
 version: 1

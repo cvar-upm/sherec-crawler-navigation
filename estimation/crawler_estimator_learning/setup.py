@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Universidad Politécnica de Madrid (UPM) - CVAR-UPM
+# SPDX-License-Identifier: BSD-3-Clause
+
 from glob import glob
 
 from setuptools import setup
@@ -10,15 +13,17 @@ setup(
     packages=[package_name],
     data_files=[
         ("share/ament_index/resource_index/packages", ["resource/" + package_name]),
-        ("share/" + package_name, ["package.xml", "README.md"]),
+        ("share/" + package_name, ["package.xml", "README.md", "LICENSE"]),
         ("share/" + package_name + "/config", glob("config/*.yaml")),
     ],
     install_requires=["setuptools"],
     zip_safe=True,
-    maintainer="liguanliang",
-    maintainer_email="liguanliangru@gmail.com",
+    maintainer="CVAR-UPM",
+    maintainer_email="gi.cvar@upm.es",
+    author="Guanliang Li",
+    author_email="guanliang.li@externos.upm.es",
     description="Offline learning of delay models: dataset export from simulated runs, analysis and training.",
-    license="Apache-2.0",
+    license="BSD-3-Clause",
     entry_points={
         "console_scripts": [
             "export_dataset = crawler_estimator_learning.export_dataset:main",

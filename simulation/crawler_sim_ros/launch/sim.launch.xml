@@ -1,3 +1,6 @@
+<!-- SPDX-FileCopyrightText: 2026 Universidad Politécnica de Madrid (UPM) - CVAR-UPM -->
+<!-- SPDX-License-Identifier: BSD-3-Clause -->
+
 <!-- Crawler simulator with rviz.
      ros2 launch crawler_sim_ros sim.launch.xml scenario:=wall_slide view:=world
        config    base configuration (file in crawler_sim_core/config or absolute path)

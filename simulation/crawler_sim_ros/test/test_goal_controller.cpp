@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Universidad Politécnica de Madrid (UPM) - CVAR-UPM
+// SPDX-License-Identifier: BSD-3-Clause
+
 // Closed loop: GoalController driving the core simulation (no ROS), on a wall and on a floor.
 
 #include <gtest/gtest.h>

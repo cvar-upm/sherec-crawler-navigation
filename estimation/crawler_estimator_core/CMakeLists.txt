@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Universidad Politécnica de Madrid (UPM) - CVAR-UPM
+# SPDX-License-Identifier: BSD-3-Clause
+
 cmake_minimum_required(VERSION 3.8)
 project(crawler_estimator_core)
 
@@ -130,5 +133,7 @@ if(BUILD_TESTING)
   ament_add_gtest(test_gateway_observation_adapter test/test_gateway_observation_adapter.cpp)
   target_link_libraries(test_gateway_observation_adapter ${PROJECT_NAME})
 endif()
+
+install(FILES LICENSE DESTINATION share/${PROJECT_NAME})
 
 ament_package()

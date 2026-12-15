@@ -1,3 +1,6 @@
+<!-- SPDX-FileCopyrightText: 2026 Universidad Politécnica de Madrid (UPM) - CVAR-UPM -->
+<!-- SPDX-License-Identifier: BSD-3-Clause -->
+
 # crawler_simulator
 
 Simulator of a magnetic tracked crawler on a ship hull plate (floor, wall or any inclination),
@@ -5,6 +8,12 @@ with the sensor and CAN timing behaviour of the real robot. It produces the same
 as the hardware plus the ground truth, for developing and evaluating state estimators.
 
 ROS 2 Humble, C++17. The core is ROS independent.
+
+## Authorship and license
+
+**Author:** Guanliang Li.
+
+The software is distributed under the BSD 3-Clause License (see [LICENSE](crawler_sim_core/LICENSE)).
 
 ## Features
 

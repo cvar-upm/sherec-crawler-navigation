@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Universidad Politécnica de Madrid (UPM) - CVAR-UPM
+// SPDX-License-Identifier: BSD-3-Clause
+
 // Drives the crawler to a goal clicked with the rviz "2D Goal Pose" tool.
 //
 // With the rviz fixed frame set to "hull", rviz projects the click onto the hull plate, so the

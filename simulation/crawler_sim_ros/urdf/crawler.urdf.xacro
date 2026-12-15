@@ -1,4 +1,6 @@
 <?xml version="1.0"?>
+<!-- SPDX-FileCopyrightText: 2026 Universidad Politécnica de Madrid (UPM) - CVAR-UPM -->
+<!-- SPDX-License-Identifier: BSD-3-Clause -->
 <!-- Visual model of the magnetic hull crawler. base_link lies on the contact plane, centred
      between the tracks, x forward, y left, z along the hull normal. Dimensions should match
      robot.* and sensors.*.mounting in the simulator config. -->

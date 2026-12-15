@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Universidad Politécnica de Madrid (UPM) - CVAR-UPM
+# SPDX-License-Identifier: BSD-3-Clause
+
 cmake_minimum_required(VERSION 3.16)
 project(crawler_sim_ros)
 
@@ -46,5 +49,7 @@ if(BUILD_TESTING)
   ament_add_gtest(test_gateway_command test/test_gateway_command.cpp)
   target_include_directories(test_gateway_command PRIVATE include)
 endif()
+
+install(FILES LICENSE DESTINATION share/${PROJECT_NAME})
 
 ament_package()

@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Universidad Politécnica de Madrid (UPM) - CVAR-UPM
+# SPDX-License-Identifier: BSD-3-Clause
+
 @PACKAGE_INIT@
 # Set before find_dependency(): other packages' configs overwrite PACKAGE_PREFIX_DIR.
 set(crawler_sim_core_CONFIG_DIR "${PACKAGE_PREFIX_DIR}/share/crawler_sim_core/config")

@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Universidad Politécnica de Madrid (UPM) - CVAR-UPM
+# SPDX-License-Identifier: BSD-3-Clause
+
 # Gravity-driven sliding on a vertical wall: magnetic adhesion temporarily drops while the
 # robot is parked (e.g. passing a thick coating / gap). Motors hold zero speed, so the
 # encoders see almost nothing while the robot slides down.

@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Universidad Politécnica de Madrid (UPM) - CVAR-UPM
+# SPDX-License-Identifier: BSD-3-Clause
+
 # Single-track slip on a vertical wall. The robot climbs until its left track (at hull
 # x = -0.15 when facing up) is on a wet, low-friction strip, then turns RIGHT in place, which
 # means the left track has to push upwards. It cannot get traction on the strip and slips

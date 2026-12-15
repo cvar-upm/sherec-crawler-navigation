@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# SPDX-FileCopyrightText: 2026 Universidad Politécnica de Madrid (UPM) - CVAR-UPM
+# SPDX-License-Identifier: BSD-3-Clause
+
 """Offline evaluation: simulate every case and seed, replay through the estimator, compare with the truth.
 
   ros2 run crawler_estimator_evaluation evaluate_offline.py

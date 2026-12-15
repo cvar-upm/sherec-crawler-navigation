@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Universidad Politécnica de Madrid (UPM) - CVAR-UPM
+# SPDX-License-Identifier: BSD-3-Clause
+
 # Delay PDFs per channel: delay = gateway stamp - sampling time [s], first arrival of each sample.
 # Made by make_delay_pdf.py from data/sim_stress_v2/truth_timing.csv
 bin_width: 0.001

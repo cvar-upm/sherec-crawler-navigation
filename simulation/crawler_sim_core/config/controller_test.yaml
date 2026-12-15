@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Universidad Politécnica de Madrid (UPM) - CVAR-UPM
+# SPDX-License-Identifier: BSD-3-Clause
+
 # Default crawler simulation configuration.
 # Values marked [HW] are placeholders. Replace them with datasheet or measured values of the
 # real robot. Every key is optional; missing keys keep the built-in default.

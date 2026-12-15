@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Universidad Politécnica de Madrid (UPM) - CVAR-UPM
+# SPDX-License-Identifier: BSD-3-Clause
+
 """Random timing configurations and motions (simulator overlays)."""
 
 # CAN ids of the simulated devices (crawler_sim_core default.yaml) and the motor heartbeats.

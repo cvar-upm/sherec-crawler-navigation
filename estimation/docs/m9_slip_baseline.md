@@ -1,3 +1,6 @@
+<!-- SPDX-FileCopyrightText: 2026 Universidad Politécnica de Madrid (UPM) - CVAR-UPM -->
+<!-- SPDX-License-Identifier: BSD-3-Clause -->
+
 # Slip baseline before M9 (frozen)
 
 Date: 2026-10-25. The slip results at the end of M8, the reference for the delay-conditioned slip estimation (M9).

@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Universidad Politécnica de Madrid (UPM) - CVAR-UPM
+# SPDX-License-Identifier: BSD-3-Clause
+
 """Evaluation cases with randomized physics (Phase H): an evaluate_offline.py config.
 
   ros2 run crawler_estimator_learning make_physics_cases --cases 30 --out physics_cases.yaml

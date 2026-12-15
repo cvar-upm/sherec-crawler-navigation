@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Universidad Politécnica de Madrid (UPM) - CVAR-UPM
+# SPDX-License-Identifier: BSD-3-Clause
+
 # Offline evaluation: simulate each case and seed, replay through the estimator, compare with the truth.
 
 # The estimator configuration under evaluation. estimator_config and the delay/timing files below are relative to

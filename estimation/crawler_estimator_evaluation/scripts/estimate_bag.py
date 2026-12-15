@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# SPDX-FileCopyrightText: 2026 Universidad Politécnica de Madrid (UPM) - CVAR-UPM
+# SPDX-License-Identifier: BSD-3-Clause
+
 """Offline estimate of a rosbag: estimate CSV and a figure of the estimated path.
 
   ros2 run crawler_estimator_evaluation estimate_bag.py BAG [BAG ...] --out DIR

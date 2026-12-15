@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Universidad Politécnica de Madrid (UPM) - CVAR-UPM
+# SPDX-License-Identifier: BSD-3-Clause
+
 """Is the delay residual of the hardware timing model learnable from the online timing features?
 
   ros2 run crawler_estimator_learning analyze_dataset delay_dataset

@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Universidad Politécnica de Madrid (UPM) - CVAR-UPM
+// SPDX-License-Identifier: BSD-3-Clause
+
 // Offline replay: simulator CSV output -> estimator pipeline -> estimate CSV (no ROS).
 //
 //   crawler_estimator_replay --config estimator.yaml --data sim_out/ --out estimate.csv

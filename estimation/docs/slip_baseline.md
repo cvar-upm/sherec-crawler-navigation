@@ -1,3 +1,6 @@
+<!-- SPDX-FileCopyrightText: 2026 Universidad Politécnica de Madrid (UPM) - CVAR-UPM -->
+<!-- SPDX-License-Identifier: BSD-3-Clause -->
+
 # Slip baseline (frozen)
 
 Date: 2026-10-22. The slip estimation parameters are frozen from here on; later changes are compared with this record.

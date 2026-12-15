@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Universidad Politécnica de Madrid (UPM) - CVAR-UPM
+# SPDX-License-Identifier: BSD-3-Clause
+
 """Delay dataset from simulated runs with randomized timing.
 
   ros2 run crawler_estimator_learning export_dataset

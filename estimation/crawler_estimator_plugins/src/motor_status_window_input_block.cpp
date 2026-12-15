@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Universidad Politécnica de Madrid (UPM) - CVAR-UPM
+// SPDX-License-Identifier: BSD-3-Clause
+
 // ROS input for one motor topic (scn_msgs/CrawlerMotor, e.g. /crawler/motor1/raw): commits a window
 // of the latest messages, so no message is lost.
 

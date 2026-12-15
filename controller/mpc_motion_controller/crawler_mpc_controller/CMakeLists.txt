@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Universidad Politécnica de Madrid (UPM) - CVAR-UPM
+# SPDX-License-Identifier: BSD-3-Clause
+
 cmake_minimum_required(VERSION 3.8)
 project(crawler_mpc_controller)
 
@@ -87,5 +90,7 @@ if(BUILD_TESTING)
     target_link_libraries(${test_name} crawler_mpc_core)
   endforeach()
 endif()
+
+install(FILES LICENSE DESTINATION share/${PROJECT_NAME})
 
 ament_package()

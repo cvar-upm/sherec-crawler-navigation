@@ -1,9 +1,18 @@
+<!-- SPDX-FileCopyrightText: 2026 Universidad Politécnica de Madrid (UPM) - CVAR-UPM -->
+<!-- SPDX-License-Identifier: BSD-3-Clause -->
+
 # crawler_estimator
 
 EKF state estimator for the hull crawler, run as BlockPluginEngine (BPE) plugins. Inputs are
 the sensor topics of the robot / `crawler_simulator`; output is the estimated pose on the hull.
 
 ROS 2 Humble, C++17.
+
+## Authorship and license
+
+**Author:** Guanliang Li.
+
+The software is distributed under the BSD 3-Clause License (see [LICENSE](crawler_estimator_core/LICENSE)).
 
 ## Features
 

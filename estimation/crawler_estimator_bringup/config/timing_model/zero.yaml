@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Universidad Politécnica de Madrid (UPM) - CVAR-UPM
+# SPDX-License-Identifier: BSD-3-Clause
+
 # Hardware timing for the ideal timing: no transport delay; the ideal gateway stamps at the next 1 ms tick after the
 # sample, so the delay is uniform in [0, 1 ms) (not the flooring of stamp_resolution, which the real gateway does
 # after a transport delay). No lattice: the stamps are the sampling times up to that tick.

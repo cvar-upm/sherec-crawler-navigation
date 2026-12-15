@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Universidad Politécnica de Madrid (UPM) - CVAR-UPM
+# SPDX-License-Identifier: BSD-3-Clause
+
 """Train the learned delay residual: per sensor group, a discrete distribution of the dynamic residual given the
 online timing features (an ensemble of MLPs, softmax over residual bins, averaged; each member on a bootstrap
 of the train configurations, so the members disagree, and the distribution widens, away from the timings they

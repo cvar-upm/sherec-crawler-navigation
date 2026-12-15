@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Universidad Politécnica de Madrid (UPM) - CVAR-UPM
+// SPDX-License-Identifier: BSD-3-Clause
+
 #include "crawler_estimator_core/motor_model.hpp"
 #include "crawler_estimator_core/math.hpp"
 

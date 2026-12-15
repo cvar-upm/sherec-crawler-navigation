@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Universidad Politécnica de Madrid (UPM) - CVAR-UPM
+// SPDX-License-Identifier: BSD-3-Clause
+
 // Offline, faster-than-real-time crawler simulation. Writes truth and observable CSV files.
 //
 //   crawler_sim_cli -c default.yaml -c scenarios/wall_slide.yaml --seed 7 --out out/run1

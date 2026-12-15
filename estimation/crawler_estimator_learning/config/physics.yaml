@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Universidad Politécnica de Madrid (UPM) - CVAR-UPM
+# SPDX-License-Identifier: BSD-3-Clause
+
 # Physics randomization (Phase H) by dimensionless groups: only mu * N / (m g) and the shape of the friction
 # show in the motion and in the current ratios, so these are sampled, then mapped to simulator parameters.
 # Centre: crawler_sim_core default.yaml, calibrated to the recordings of 2026-05-22 (dry wall).

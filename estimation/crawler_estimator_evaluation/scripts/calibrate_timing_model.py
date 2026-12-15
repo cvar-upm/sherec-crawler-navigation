@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# SPDX-FileCopyrightText: 2026 Universidad Politécnica de Madrid (UPM) - CVAR-UPM
+# SPDX-License-Identifier: BSD-3-Clause
+
 """Hardware timing model parameters from a simulator calibration run (estimator.yaml delay_model, type hardware).
 
   ros2 run crawler_estimator_evaluation calibrate_timing_model.py SIM_DIR/truth_timing.csv --out timing.yaml

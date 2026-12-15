@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Universidad Politécnica de Madrid (UPM) - CVAR-UPM
+# SPDX-License-Identifier: BSD-3-Clause
+
 """Slip estimation metrics (used by evaluate_offline.py).
 
   slip_precision, slip_recall, slip_f1, slip_f1_l/_r/_both   detection against the truth labels

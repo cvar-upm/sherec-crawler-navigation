@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Universidad Politécnica de Madrid (UPM) - CVAR-UPM
+# SPDX-License-Identifier: BSD-3-Clause
+
 # Learned delay residual: a discrete distribution of the dynamic residual per sensor group, given the
 # online timing features. Delay PDF online = mean of the hardware model's PDF + this distribution.
 

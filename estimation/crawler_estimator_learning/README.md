@@ -1,9 +1,18 @@
+<!-- SPDX-FileCopyrightText: 2026 Universidad Politécnica de Madrid (UPM) - CVAR-UPM -->
+<!-- SPDX-License-Identifier: BSD-3-Clause -->
+
 # crawler_estimator_learning
 
 Offline learning of delay models (M8): datasets from simulated runs with randomized timing, their analysis,
 and later the training of a learned residual on top of the hardware timing model. Python, offline only;
 the features are computed online in C++ (`TimingFeatures` of `crawler_estimator_core`), so a trained model
 uses the same features on the robot.
+
+## Authorship and license
+
+**Author:** Guanliang Li.
+
+The software is distributed under the BSD 3-Clause License (see [LICENSE](LICENSE)).
 
 Physics randomization (Phase H): `config/physics.yaml` samples dimensionless groups (traction margin
 mu_k N / (m g), sideways friction ratio, gear efficiency, contact length / separation, mass, low-friction

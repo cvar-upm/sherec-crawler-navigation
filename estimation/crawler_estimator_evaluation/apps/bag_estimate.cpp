@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Universidad Politécnica de Madrid (UPM) - CVAR-UPM
+// SPDX-License-Identifier: BSD-3-Clause
+
 // Offline estimate of a rosbag: scn_msgs observations (as recorded from the robot's receiver or the
 // simulator)
 // -> estimator pipeline -> estimate CSV, as fast as the bag can be read and repeatable.

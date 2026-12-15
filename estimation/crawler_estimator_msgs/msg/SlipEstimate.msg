@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Universidad Politécnica de Madrid (UPM) - CVAR-UPM
+# SPDX-License-Identifier: BSD-3-Clause
+
 # Slip of both tracks: slip velocity = track speed - ground speed [m/s].
 
 uint8 SOURCE_NONE = 0
