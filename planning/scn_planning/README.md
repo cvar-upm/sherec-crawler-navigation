@@ -1,4 +1,18 @@
+<!-- SPDX-FileCopyrightText: 2026 Universidad Politécnica de Madrid (UPM) - CVAR-UPM -->
+<!-- SPDX-License-Identifier: BSD-3-Clause -->
+
 # scn_planning — CoverageLanes and CleaningPlanner
+
+## Authors and scientific background
+
+- Santiago Tapia-Fernández — current C++20 planner and BPE integration.
+- Pedro Espinosa Angulo — preceding Python planner adapted for SHEREC.
+
+The previous planner builds on the work of Marco Andrés Luna Aguirre
+([doctoral thesis, 2024](https://doi.org/10.20868/UPM.thesis.83836)).
+See the [planning component README](../README.md) for the full contribution
+history. The current package is distributed under the BSD 3-Clause License
+(see [LICENSE](LICENSE)).
 
 ## Contract
 

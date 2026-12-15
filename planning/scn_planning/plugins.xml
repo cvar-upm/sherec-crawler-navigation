@@ -1,3 +1,6 @@
+<!-- SPDX-FileCopyrightText: 2026 Universidad Politécnica de Madrid (UPM) - CVAR-UPM -->
+<!-- SPDX-License-Identifier: BSD-3-Clause -->
+
 <library path="scn_planning_plugins">
   <class name="scn_planning/CoverageLanes"
          type="scn_planning::CoverageLanesBlock"

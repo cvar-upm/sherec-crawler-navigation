@@ -46,4 +46,6 @@ if(BUILD_TESTING)
   find_package(ament_cmake_gtest REQUIRED)
   add_subdirectory(test)
 endif()
+install(FILES LICENSE DESTINATION share/${PROJECT_NAME})
+
 ament_package()
