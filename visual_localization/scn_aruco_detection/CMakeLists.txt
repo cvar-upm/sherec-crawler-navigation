@@ -11,10 +11,7 @@ endif()
 # find dependencies
 find_package(ament_cmake REQUIRED)
 find_package(ament_cmake_ros REQUIRED)
-find_package(rclcpp REQUIRED)
 find_package(OpenCV REQUIRED)
-find_package(tf2 REQUIRED)
-find_package(tf2_geometry_msgs REQUIRED)
 
 add_library(aruco_detector src/aruco_detector.cpp src/utils.cpp)
 target_compile_features(aruco_detector PUBLIC c_std_99 cxx_std_17)  # Require C99 and C++17
@@ -24,8 +21,6 @@ target_include_directories(aruco_detector PUBLIC
 ament_target_dependencies(
   aruco_detector
   OpenCV
-  # tf2
-  # tf2_geometry_msgs
 )
 
 # Causes the visibility macros to use dllexport rather than dllimport,
