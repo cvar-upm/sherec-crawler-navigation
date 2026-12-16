@@ -5,6 +5,8 @@
 
 #include "scn_aruco_detection/utils.hpp"
 
+#include <opencv2/calib3d.hpp>
+
 #include <iostream>
 #include <filesystem>
 #include <string_view>
@@ -124,7 +126,11 @@ bool ArucoDetector::configure()
     ERROR("Dictionary '" << dict_name_ << "' doesn't exist!");
     return false;
   }
+#if CV_VERSION_MAJOR > 4 || (CV_VERSION_MAJOR == 4 && CV_VERSION_MINOR >= 7)
+  detector_.setDictionary(cv::aruco::getPredefinedDictionary(dict_id));
+#else
   dict_ = cv::aruco::getPredefinedDictionary(dict_id);
+#endif
   cv::FileStorage fs;
   fs.open(calib_file_, cv::FileStorage::READ);
   if (!fs.isOpened()) {
@@ -150,7 +156,11 @@ bool ArucoDetector::configure()
       "When reading information related to '" << CAM_MTX_KEY << "' or '" << DIST_COEF_KEY << "'!");
     return false;
   }
+#if CV_VERSION_MAJOR > 4 || (CV_VERSION_MAJOR == 4 && CV_VERSION_MINOR >= 7)
+  detector_.setDetectorParameters(cv::aruco::DetectorParameters());
+#else
   detect_params_ = cv::aruco::DetectorParameters::create();
+#endif
   return true;
 }
 
@@ -168,12 +178,37 @@ std::vector<ArucoDetector::Detection> ArucoDetector::detect()
 std::vector<ArucoDetector::Detection> ArucoDetector::detect_from(const cv::UMat & frame)
 {
   std::vector<ArucoDetector::Detection> result{};
+#if CV_VERSION_MAJOR > 4 || (CV_VERSION_MAJOR == 4 && CV_VERSION_MINOR >= 7)
+  detector_.detectMarkers(frame, corners_, ids_, rejects_);
+#else
   cv::aruco::detectMarkers(frame, dict_, corners_, ids_, detect_params_, rejects_);
+#endif
   if (!ids_.empty()) {
+#if CV_VERSION_MAJOR > 4 || (CV_VERSION_MAJOR == 4 && CV_VERSION_MINOR >= 7)
+    // Match estimatePoseSingleMarkers' default centered marker frame:
+    // top-left, top-right, bottom-right, bottom-left; +Y points up.
+    const float half_size = static_cast<float>(marker_size_) * 0.5f;
+    const std::vector<cv::Point3f> object_points{
+      {-half_size,  half_size, 0.0f},
+      { half_size,  half_size, 0.0f},
+      { half_size, -half_size, 0.0f},
+      {-half_size, -half_size, 0.0f}};
+    rvec_.resize(ids_.size());
+    tvec_.resize(ids_.size());
+#else
     cv::aruco::estimatePoseSingleMarkers(
       corners_, marker_size_, cam_mtx_, dist_coef_, rvec_, tvec_);
+#endif
     result.reserve(ids_.size());
     for (std::size_t i = 0; i < ids_.size(); i++) {
+#if CV_VERSION_MAJOR > 4 || (CV_VERSION_MAJOR == 4 && CV_VERSION_MINOR >= 7)
+      if (!cv::solvePnP(
+          object_points, corners_[i], cam_mtx_, dist_coef_,
+          rvec_[i], tvec_[i], false, cv::SOLVEPNP_ITERATIVE))
+      {
+        continue;
+      }
+#endif
       const double x = tvec_[i][0];
       const double y = tvec_[i][1];
       const double z = tvec_[i][2];
@@ -205,8 +240,12 @@ std::vector<ArucoDetector::Detection> ArucoDetector::detect_from(const cv::UMat 
     if (ids_.size() != 0) {
       cv::aruco::drawDetectedMarkers(frame, corners_, ids_);
     }
-    for (size_t i = 0; i < ids_.size(); i++) {
-      cv::drawFrameAxes(frame, cam_mtx_, dist_coef_, rvec_[i], tvec_[i], marker_size_ * 0.5);
+    // Draw axes only for poses that were successfully estimated and validated.
+    for (const auto & detection : result) {
+      cv::drawFrameAxes(
+        frame, cam_mtx_, dist_coef_,
+        cv::Vec3d(detection.rx, detection.ry, detection.rz),
+        cv::Vec3d(detection.x, detection.y, detection.z), marker_size_ * 0.5);
     }
     cv::imshow("Detector", frame);
     char key = cv::waitKey(1);

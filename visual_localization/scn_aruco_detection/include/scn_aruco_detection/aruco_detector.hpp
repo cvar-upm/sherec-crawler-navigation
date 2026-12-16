@@ -6,7 +6,13 @@
 
 #include "scn_aruco_detection/visibility_control.h"
 #include <opencv2/opencv.hpp>
+#include <opencv2/core/version.hpp>
+
+#if CV_VERSION_MAJOR > 4 || (CV_VERSION_MAJOR == 4 && CV_VERSION_MINOR >= 7)
+#include <opencv2/objdetect/aruco_detector.hpp>
+#else
 #include <opencv2/aruco.hpp>
+#endif
 
 namespace scn_aruco_detection
 {
@@ -91,8 +97,12 @@ namespace scn_aruco_detection
     cv::VideoCapture cap_;
     cv::Mat cam_mtx_;
     cv::Mat dist_coef_;
+#if CV_VERSION_MAJOR > 4 || (CV_VERSION_MAJOR == 4 && CV_VERSION_MINOR >= 7)
+    cv::aruco::ArucoDetector detector_;
+#else
     cv::Ptr<cv::aruco::Dictionary> dict_;
     cv::Ptr<cv::aruco::DetectorParameters> detect_params_;
+#endif
     std::vector<std::vector<cv::Point2f>> corners_;
     std::vector<int> ids_;
     std::vector<std::vector<cv::Point2f>> rejects_;

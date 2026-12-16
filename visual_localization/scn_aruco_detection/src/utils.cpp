@@ -34,8 +34,6 @@
 // using namespace scn_aruco_detection;
 namespace scn_aruco_detection
 {
-    using ArucoPredefinedDictionary = cv::aruco::PREDEFINED_DICTIONARY_NAME;
-
     bool ichar_equals(char a, char b)
     {
         return std::tolower(static_cast<unsigned char>(a)) ==
@@ -60,7 +58,7 @@ namespace scn_aruco_detection
         return static_cast<ArucoPredefinedDictionary>(-1);
     }
 
-    cv::Ptr<cv::aruco::Dictionary> get_dictionary(const std::string &name)
+    ArucoDictionary get_dictionary(const std::string &name)
     {
         if (0 <= name.at(0) && name.at(0) <= 9)
         {
